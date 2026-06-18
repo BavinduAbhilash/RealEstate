@@ -1,0 +1,297 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: realestate
+      POSTGRES_PASSWORD: realestate
+      POSTGRES_DB: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./local/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U realestate -d postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  nats:
+    image: nats:2.10-alpine
+    command: ["-js"]
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+
+  minio:
+    image: minio/minio:RELEASE.2024-10-13T13-34-11Z
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio-data:/data
+
+  minio-create-buckets:
+    image: minio/mc:RELEASE.2024-10-08T09-37-26Z
+    depends_on:
+      - minio
+    entrypoint: >
+      /bin/sh -c "
+      until mc alias set local http://minio:9000 minioadmin minioadmin; do
+        echo 'waiting for minio';
+        sleep 2;
+      done;
+      mc mb -p local/realestate-private || true;
+      mc mb -p local/realestate-public || true;
+      mc anonymous set download local/realestate-public || true;
+      "
+
+  api-gateway:
+    build:
+      context: ..
+      dockerfile: services/api-gateway/Dockerfile
+    env_file:
+      - ../services/api-gateway/.env.example
+    ports:
+      - "8080:8080"
+    depends_on:
+      - nats
+
+  user-service:
+    build:
+      context: ..
+      dockerfile: services/user-service/Dockerfile
+    env_file:
+      - ../services/user-service/.env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  listing-service:
+    build:
+      context: ..
+      dockerfile: services/listing-service/Dockerfile
+    env_file:
+      - ../services/listing-service/.env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  media-service:
+    build:
+      context: ..
+      dockerfile: services/media-service/Dockerfile
+    env_file:
+      - ../services/media-service/.env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+      minio:
+        condition: service_started
+
+  tour-service:
+    build:
+      context: ..
+      dockerfile: services/tour-service/Dockerfile
+    env_file:
+      - ../services/tour-service/.env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  reconstruction-service:
+    build:
+      context: ..
+      dockerfile: services/reconstruction-service/Dockerfile
+    env_file:
+      - ../services/reconstruction-service/.env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  walking-point-service:
+    build:
+      context: ..
+      dockerfile: services/walking-point-service/Dockerfile
+    env_file:
+      - ../services/walking-point-service/.env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  ai-metadata-service:
+    build:
+      context: ..
+      dockerfile: services/ai-metadata-service/Dockerfile
+    env_file:
+      - ../services/ai-metadata-service/.env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  search-service:
+    build:
+      context: ..
+      dockerfile: services/search-service/Dockerfile
+    env_file:
+      - ../services/search-service/.env.example
+    profiles: ["all-services"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  lead-service:
+    build:
+      context: ..
+      dockerfile: services/lead-service/Dockerfile
+    env_file:
+      - ../services/lead-service/.env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  payment-service:
+    build:
+      context: ..
+      dockerfile: services/payment-service/Dockerfile
+    env_file:
+      - ../services/payment-service/.env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  verification-service:
+    build:
+      context: ..
+      dockerfile: services/verification-service/Dockerfile
+    env_file:
+      - ../services/verification-service/.env.example
+    profiles: ["all-services"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  notification-service:
+    build:
+      context: ..
+      dockerfile: services/notification-service/Dockerfile
+    env_file:
+      - ../services/notification-service/.env.example
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  admin-service:
+    build:
+      context: ..
+      dockerfile: services/admin-service/Dockerfile
+    env_file:
+      - ../services/admin-service/.env.example
+    profiles: ["all-services"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  analytics-service:
+    build:
+      context: ..
+      dockerfile: services/analytics-service/Dockerfile
+    env_file:
+      - ../services/analytics-service/.env.example
+    profiles: ["all-services"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  document-service:
+    build:
+      context: ..
+      dockerfile: services/document-service/Dockerfile
+    env_file:
+      - ../services/document-service/.env.example
+    profiles: ["all-services"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+      minio:
+        condition: service_started
+
+  billing-service:
+    build:
+      context: ..
+      dockerfile: services/billing-service/Dockerfile
+    env_file:
+      - ../services/billing-service/.env.example
+    profiles: ["all-services"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      nats:
+        condition: service_started
+
+  public-web:
+    build:
+      context: ..
+      dockerfile: frontend/Dockerfile
+    ports:
+      - "3000:80"
+    profiles: ["ui"]
+
+  admin-panel:
+    build:
+      context: ..
+      dockerfile: frontend/admin-panel/Dockerfile
+    ports:
+      - "3002:80"
+    profiles: ["ui"]
+
+  firebase-emulator:
+    image: node:20-alpine
+    working_dir: /workspace
+    command: sh -c "npm install -g firebase-tools && firebase emulators:start --only auth,firestore,storage --project realestate-local --host 0.0.0.0"
+    volumes:
+      - ./firebase:/workspace
+    ports:
+      - "4000:4000"
+      - "8085:8080"
+      - "9099:9099"
+      - "9199:9199"
+    profiles: ["firebase"]
+
+volumes:
+  postgres-data:
+  minio-data:

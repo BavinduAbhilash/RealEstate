@@ -1,0 +1,6 @@
+{
+  "name": "WalkEstate Sri Lanka",
+  "description": "Seller-direct Sri Lankan real estate platform with AI-powered walkable 3D tours from normal videos",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

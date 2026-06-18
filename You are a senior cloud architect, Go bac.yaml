@@ -1,0 +1,1545 @@
+You are a senior cloud architect, Go backend engineer, React/Next.js engineer, and database architect.
+
+We are building a Sri Lankan real estate listing platform.
+
+Business idea:
+Property owners can list houses, lands, apartments, and commercial properties directly. In Sri Lanka, brokers/middlemen often charge a large commission, commonly around 3% of the property sale price. Our platform helps owners list directly, upload normal property videos, and automatically generate AI-powered walkable 3D tours so buyers can explore properties online like a Google Street View-style indoor walkthrough.
+
+Core product rule:
+Owners should NOT use any 3D software manually. They only upload:
+- property details
+- photos
+- documents
+- one normal walkthrough video
+
+The platform handles:
+- media upload
+- video quality checking
+- AI/3D reconstruction
+- Gaussian Splat / 3D model asset handling
+- walking point generation
+- room labels
+- multilingual listing descriptions
+- tour publishing
+- buyer leads
+- owner payments for platform services
+
+Tech stack:
+Frontend:
+- React / Next.js with TypeScript
+- Firebase client SDK for auth, upload progress, realtime job/lead updates where useful
+- Mobile-first UI
+- Buyer-facing public listing pages
+- Owner dashboard
+- Admin dashboard
+- Browser 3D tour viewer using Gaussian Splat-compatible viewer such as PlayCanvas/SuperSplat/custom WebGL/WebGPU viewer
+
+Backend:
+- Go microservices
+- API Gateway / BFF in Go
+- gRPC or REST between internal services
+- Event-driven async processing using Google Pub/Sub in production
+- Local development can use Docker Compose with NATS/Redis Streams as a Pub/Sub substitute
+- Background workers in Go
+- PostgreSQL as the main transactional database
+- Firebase SQL Connect / Cloud SQL for PostgreSQL as the managed relational database direction
+- Firestore for realtime lightweight documents such as notifications, chat, lead status, processing status snapshots
+- Firebase Auth for authentication
+- Firebase Cloud Storage or Google Cloud Storage for photos, videos, documents, and generated tour assets
+- OpenAI API or equivalent for AI metadata
+- External 3D reconstruction provider initially, for example Teleport API or another video-to-3D/Gaussian Splat provider
+- PayHere payment gateway placeholder for Sri Lanka
+- WEBXPAY payment gateway placeholder for future support
+
+Important Firebase usage:
+Use Firebase Auth for user login and identity.
+Use Firebase Storage / Google Cloud Storage for media files.
+Use Firestore only for realtime and document-style data:
+- notifications
+- chat/messages
+- live processing status
+- lead status snapshots
+- owner dashboard realtime updates
+
+Do NOT use Firestore as the only database for the whole platform.
+Use PostgreSQL / Firebase SQL Connect / Cloud SQL for core relational data:
+- users
+- roles
+- listings
+- property data
+- payments
+- invoices
+- tour jobs
+- tour assets
+- verification records
+- ownership documents
+- admin reviews
+- audit logs
+
+Reason:
+Core business data needs relational integrity, strong transactions, reporting, joins, payment auditability, and long-term maintainability.
+
+Architecture style:
+Use microservices, but avoid unnecessary tiny services. Design clear service boundaries.
+
+Required services:
+
+1. api-gateway-service
+Responsibilities:
+- Public API entry point
+- Verify Firebase ID tokens
+- Route requests to internal services
+- Rate limiting
+- Request logging
+- API versioning
+- Public REST API for frontend
+- Optional GraphQL BFF later
+
+2. user-service
+Responsibilities:
+- User profile linked to Firebase Auth UID
+- Role management
+- Owner/buyer/admin profile data
+- Phone/email verification status mirrored from Firebase
+- User preferences
+- User status: active, suspended, deleted
+
+3. listing-service
+Responsibilities:
+- Property listing creation
+- Property details
+- Pricing
+- Location privacy rules
+- Publish/unpublish
+- Listing approval state
+- Multilingual listing fields
+- Property type support:
+  - house
+  - apartment
+  - land
+  - commercial
+  - rental
+- Owner can only edit own listing
+- Admin can review and moderate listings
+
+4. media-service
+Responsibilities:
+- Upload URL creation
+- Firebase Storage / GCS paths
+- Image upload metadata
+- Video upload metadata
+- Document upload metadata
+- File validation
+- File ownership checks
+- Generate thumbnails
+- Store media references in PostgreSQL
+- Store public/private access rules
+
+5. tour-service
+Responsibilities:
+- Create tour generation jobs
+- Track tour job status
+- Store tour manifest
+- Store tour nodes, rooms, hotspots
+- Publish/unpublish tour
+- Provide buyer-facing tour data
+- Expose tour_manifest.json
+
+6. reconstruction-service
+Responsibilities:
+- Interface with external 3D reconstruction provider
+- Create reconstruction job
+- Poll or receive provider callback
+- Fetch generated assets
+- Store assets in storage
+- Normalize output into internal format
+- Provider abstraction so we can switch vendors later
+- Implement mock provider for local development
+- Implement placeholder Teleport provider
+
+7. walking-point-service
+Responsibilities:
+- Generate path-based walking points
+- Use provider camera path if available
+- Otherwise estimate simple path from video/camera metadata placeholder
+- Create nodes every 1–2 meters
+- Create room/doorway transition nodes when possible
+- Save navigation graph
+- Allow admin/owner editor to modify nodes
+- Export nodes into tour_manifest.json
+
+8. ai-metadata-service
+Responsibilities:
+- Sample video frames
+- Detect/suggest room labels
+- Generate listing descriptions
+- Translate listing into English, Sinhala, Tamil
+- Suggest property features
+- Suggest hotspots
+- Generate buyer-facing summary
+- Create structured metadata JSON
+- Use OpenAI API or equivalent through provider abstraction
+- Implement mock AI provider for local development
+
+9. search-service
+Responsibilities:
+- Search properties by location, price, type, bedrooms, bathrooms, land size, property status, AI tour availability
+- Use PostgreSQL full-text search initially
+- Design adapter for future Meilisearch/Typesense/Elasticsearch
+- Support Sinhala/Tamil/English search later
+- Index published listings only
+- Respect approximate location privacy
+
+10. lead-service
+Responsibilities:
+- Buyer inquiries
+- Contact owner requests
+- Lead status
+- Owner lead dashboard
+- Buyer contact details
+- Spam protection
+- Firestore realtime lead status mirror
+- WhatsApp/contact-owner flow placeholder
+
+11. payment-service
+Responsibilities:
+- Payment orders
+- Checkout session creation
+- PayHere provider placeholder
+- WEBXPAY provider placeholder
+- Mock provider for local development
+- Payment webhook verification
+- Invoices
+- Refunds
+- Seller credits
+- Subscription plans
+- Tour credit packages
+- Idempotent payment operations
+- Never trust frontend payment success
+
+12. verification-service
+Responsibilities:
+- Owner identity verification
+- NIC/passport/business document upload references
+- Property document upload references
+- Deed upload reference
+- Survey plan upload reference
+- Utility/tax document upload reference
+- Location verification status
+- Optional lawyer review status
+- Trust score calculation
+- Do not claim "legally verified" unless approved by legal reviewer/admin
+
+13. notification-service
+Responsibilities:
+- Email notification placeholder
+- SMS notification placeholder
+- WhatsApp notification placeholder
+- Firebase Cloud Messaging placeholder
+- Firestore notification documents
+- Owner notifications:
+  - new lead
+  - payment success
+  - tour processing complete
+  - listing approved/rejected
+- Admin notifications:
+  - failed job
+  - listing awaiting review
+  - verification awaiting review
+
+14. admin-service
+Responsibilities:
+- Listing review
+- User review
+- Verification review
+- Failed tour jobs
+- Payment/refund administration
+- Manual credits
+- Content moderation
+- Audit logs
+
+15. analytics-service
+Responsibilities:
+- Listing views
+- Tour opens
+- Time spent in tour
+- Room clicks
+- Lead conversion
+- Owner dashboard analytics
+- Admin metrics
+- Store raw events separately
+- Aggregate daily stats
+
+16. document-service
+Responsibilities:
+- Private document access
+- Signed URL generation
+- Admin-only document review
+- Owner document management
+- Prevent buyers from accessing private seller/property documents
+
+17. billing/subscription-service
+Responsibilities:
+- Pricing plans
+- Featured listing purchases
+- AI tour purchases
+- Subscription packages for agents/developers/photographers
+- Credit packages
+- Invoice generation
+
+Microservice communication:
+Use synchronous REST/gRPC for simple request-response:
+- API Gateway → user-service
+- API Gateway → listing-service
+- API Gateway → payment-service
+- API Gateway → tour-service
+
+Use async events for long-running workflows:
+- media.video_uploaded
+- video.quality_check_requested
+- video.quality_check_passed
+- video.quality_check_failed
+- payment.order_created
+- payment.succeeded
+- payment.failed
+- tour.generation_requested
+- reconstruction.job_created
+- reconstruction.completed
+- reconstruction.failed
+- walking_points.generated
+- ai_metadata.completed
+- tour.ready_for_review
+- listing.published
+- lead.created
+- notification.requested
+
+Event names must be versioned:
+- media.video_uploaded.v1
+- payment.succeeded.v1
+- tour.ready_for_review.v1
+
+Main user roles:
+- OWNER
+- BUYER
+- ADMIN
+- SUPER_ADMIN
+- AGENT optional future
+- PHOTOGRAPHER optional future
+- LEGAL_REVIEWER optional future
+
+Sri Lanka-specific requirements:
+- Use LKR as primary currency
+- English, Sinhala, Tamil listing content
+- Approximate public location
+- Exact location private until owner/admin rule allows reveal
+- WhatsApp/contact-owner flow
+- Owner identity verification
+- Property document upload
+- Trust indicators:
+  - phone verified
+  - email verified
+  - owner identity verified
+  - property documents uploaded
+  - location verified
+  - AI tour available
+  - lawyer reviewed optional
+- Do not process full house purchase payment in MVP
+- Only charge for platform services:
+  - verified listing
+  - AI walkable tour
+  - featured/promoted listing
+  - subscription
+  - prepaid tour credits
+
+Recommended repository structure:
+
+real-estate-platform/
+  services/
+    api-gateway/
+      cmd/api/main.go
+      internal/
+        auth/
+        middleware/
+        routes/
+        clients/
+        config/
+      Dockerfile
+
+    user-service/
+      cmd/user-service/main.go
+      internal/
+        domain/
+        repository/
+        service/
+        transport/
+        firebase/
+        config/
+      migrations/
+      Dockerfile
+
+    listing-service/
+      cmd/listing-service/main.go
+      internal/
+        domain/
+        repository/
+        service/
+        transport/
+        events/
+        config/
+      migrations/
+      Dockerfile
+
+    media-service/
+      cmd/media-service/main.go
+      internal/
+        domain/
+        storage/
+        firebase_storage/
+        repository/
+        service/
+        events/
+        transport/
+      migrations/
+      Dockerfile
+
+    tour-service/
+      cmd/tour-service/main.go
+      internal/
+        domain/
+        repository/
+        manifest/
+        service/
+        events/
+        transport/
+      migrations/
+      Dockerfile
+
+    reconstruction-service/
+      cmd/reconstruction-service/main.go
+      internal/
+        provider/
+          provider.go
+          mock/
+          teleport/
+        repository/
+        service/
+        worker/
+        events/
+      migrations/
+      Dockerfile
+
+    walking-point-service/
+      cmd/walking-point-service/main.go
+      internal/
+        domain/
+        generator/
+        repository/
+        service/
+        events/
+      migrations/
+      Dockerfile
+
+    ai-metadata-service/
+      cmd/ai-metadata-service/main.go
+      internal/
+        provider/
+          provider.go
+          mock/
+          openai/
+        repository/
+        service/
+        worker/
+        events/
+      migrations/
+      Dockerfile
+
+    search-service/
+      cmd/search-service/main.go
+      internal/
+        indexer/
+        repository/
+        service/
+        transport/
+        events/
+      Dockerfile
+
+    lead-service/
+      cmd/lead-service/main.go
+      internal/
+        domain/
+        firestore/
+        repository/
+        service/
+        events/
+        transport/
+      migrations/
+      Dockerfile
+
+    payment-service/
+      cmd/payment-service/main.go
+      internal/
+        provider/
+          provider.go
+          mock/
+          payhere/
+          webxpay/
+        repository/
+        service/
+        webhook/
+        events/
+      migrations/
+      Dockerfile
+
+    verification-service/
+      cmd/verification-service/main.go
+      internal/
+        domain/
+        repository/
+        service/
+        trustscore/
+        events/
+      migrations/
+      Dockerfile
+
+    notification-service/
+      cmd/notification-service/main.go
+      internal/
+        providers/
+          email/
+          sms/
+          whatsapp/
+          fcm/
+        firestore/
+        service/
+        events/
+      Dockerfile
+
+    admin-service/
+      cmd/admin-service/main.go
+      internal/
+        repository/
+        service/
+        audit/
+        transport/
+      migrations/
+      Dockerfile
+
+    analytics-service/
+      cmd/analytics-service/main.go
+      internal/
+        collector/
+        repository/
+        aggregator/
+        service/
+        events/
+      migrations/
+      Dockerfile
+
+  frontend/
+    app/
+      page.tsx
+      search/
+      property/[slug]/
+      tour/[slug]/
+      owner/
+        dashboard/
+        listings/
+        listings/new/
+        listings/[id]/upload/
+        listings/[id]/processing/
+        listings/[id]/preview/
+        listings/[id]/leads/
+        payments/
+      admin/
+        dashboard/
+        listings/
+        verification/
+        failed-tours/
+        payments/
+        users/
+    components/
+      listing/
+      tour/
+      upload/
+      payment/
+      admin/
+      common/
+    lib/
+      firebase.ts
+      api.ts
+      auth.ts
+      types.ts
+    package.json
+
+  packages/
+    proto/
+    shared-types/
+    eslint-config/
+
+  infra/
+    docker-compose.yml
+    firebase/
+      firestore.rules
+      storage.rules
+      firestore.indexes.json
+    gcp/
+      pubsub-topics.tf
+      cloudsql.tf
+      storage.tf
+    local/
+      minio/
+      nats/
+      postgres/
+
+  docs/
+    architecture.md
+    microservices.md
+    database.md
+    firebase.md
+    events.md
+    api.md
+    tour-generation-pipeline.md
+    payment.md
+    deployment.md
+
+  README.md
+  .env.example
+
+Database strategy:
+Use PostgreSQL as the system of record.
+Each service may own its tables in the same PostgreSQL database for MVP, but design schemas as if they could be split later.
+Use schema-per-service style:
+- user.*
+- listing.*
+- media.*
+- tour.*
+- reconstruction.*
+- ai.*
+- lead.*
+- payment.*
+- verification.*
+- admin.*
+- analytics.*
+
+Use foreign-key-like references by UUID across schemas, but avoid cross-service direct writes.
+Only the owning service writes its own tables.
+Other services read through APIs/events where possible.
+
+PostgreSQL schema design:
+
+Schema: user
+Tables:
+1. user.users
+Columns:
+- id UUID primary key
+- firebase_uid TEXT unique not null
+- email TEXT
+- phone TEXT
+- display_name TEXT
+- status TEXT not null default 'active'
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+2. user.roles
+- id UUID primary key
+- code TEXT unique not null
+- name TEXT not null
+
+3. user.user_roles
+- user_id UUID
+- role_id UUID
+- created_at TIMESTAMPTZ
+- primary key user_id, role_id
+
+4. user.owner_profiles
+- id UUID primary key
+- user_id UUID unique not null
+- full_name TEXT
+- nic_number_hash TEXT
+- address TEXT
+- preferred_language TEXT
+- verification_status TEXT
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+5. user.buyer_profiles
+- id UUID primary key
+- user_id UUID unique not null
+- preferred_locations JSONB
+- budget_min NUMERIC
+- budget_max NUMERIC
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+Schema: listing
+Tables:
+1. listing.properties
+- id UUID primary key
+- owner_user_id UUID not null
+- slug TEXT unique not null
+- title TEXT not null
+- description TEXT
+- property_type TEXT not null
+- sale_or_rent TEXT not null
+- status TEXT not null
+- price_lkr NUMERIC
+- bedrooms INT
+- bathrooms INT
+- floor_area_sqft NUMERIC
+- land_size_perches NUMERIC
+- floors INT
+- year_built INT
+- parking_spaces INT
+- furnished_status TEXT
+- ai_tour_available BOOLEAN default false
+- verification_badge TEXT
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+- published_at TIMESTAMPTZ
+
+2. listing.property_translations
+- id UUID primary key
+- property_id UUID not null
+- language_code TEXT not null
+- title TEXT
+- description TEXT
+- ai_generated BOOLEAN default false
+- reviewed_by_owner BOOLEAN default false
+- created_at TIMESTAMPTZ
+- unique property_id, language_code
+
+3. listing.property_locations
+- id UUID primary key
+- property_id UUID unique not null
+- country TEXT default 'Sri Lanka'
+- province TEXT
+- district TEXT
+- city TEXT
+- area TEXT
+- address_private TEXT
+- latitude_private NUMERIC
+- longitude_private NUMERIC
+- latitude_public NUMERIC
+- longitude_public NUMERIC
+- location_privacy TEXT not null default 'approximate'
+- exact_location_reveal_policy TEXT
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+4. listing.property_features
+- id UUID primary key
+- property_id UUID not null
+- feature_key TEXT not null
+- feature_value TEXT
+- created_at TIMESTAMPTZ
+
+5. listing.saved_properties
+- id UUID primary key
+- user_id UUID not null
+- property_id UUID not null
+- created_at TIMESTAMPTZ
+- unique user_id, property_id
+
+Schema: media
+Tables:
+1. media.media_assets
+- id UUID primary key
+- owner_user_id UUID not null
+- property_id UUID
+- media_type TEXT not null
+- purpose TEXT not null
+- storage_bucket TEXT not null
+- storage_path TEXT not null
+- public_url TEXT
+- content_type TEXT
+- size_bytes BIGINT
+- checksum TEXT
+- status TEXT not null
+- visibility TEXT not null default 'private'
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+2. media.upload_sessions
+- id UUID primary key
+- user_id UUID not null
+- property_id UUID
+- media_type TEXT not null
+- storage_path TEXT not null
+- upload_status TEXT not null
+- expires_at TIMESTAMPTZ
+- created_at TIMESTAMPTZ
+
+Schema: verification
+Tables:
+1. verification.owner_verifications
+- id UUID primary key
+- user_id UUID not null
+- status TEXT not null
+- verification_type TEXT not null
+- submitted_at TIMESTAMPTZ
+- reviewed_by UUID
+- reviewed_at TIMESTAMPTZ
+- rejection_reason TEXT
+
+2. verification.property_documents
+- id UUID primary key
+- property_id UUID not null
+- owner_user_id UUID not null
+- document_type TEXT not null
+- media_asset_id UUID not null
+- status TEXT not null
+- reviewed_by UUID
+- reviewed_at TIMESTAMPTZ
+- rejection_reason TEXT
+- created_at TIMESTAMPTZ
+
+3. verification.property_trust_scores
+- id UUID primary key
+- property_id UUID unique not null
+- phone_verified BOOLEAN default false
+- email_verified BOOLEAN default false
+- owner_identity_verified BOOLEAN default false
+- documents_uploaded BOOLEAN default false
+- location_verified BOOLEAN default false
+- ai_tour_available BOOLEAN default false
+- lawyer_reviewed BOOLEAN default false
+- score INT not null default 0
+- updated_at TIMESTAMPTZ
+
+Schema: tour
+Tables:
+1. tour.tours
+- id UUID primary key
+- property_id UUID unique not null
+- slug TEXT unique not null
+- status TEXT not null
+- start_node_id UUID
+- manifest_storage_path TEXT
+- public_asset_base_url TEXT
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+- published_at TIMESTAMPTZ
+
+2. tour.tour_jobs
+- id UUID primary key
+- property_id UUID not null
+- video_media_asset_id UUID not null
+- status TEXT not null
+- quality_score NUMERIC
+- failure_reason TEXT
+- payment_order_id UUID
+- created_by UUID not null
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+- started_at TIMESTAMPTZ
+- completed_at TIMESTAMPTZ
+
+Tour job statuses:
+- pending
+- video_uploaded
+- quality_checking
+- quality_failed
+- payment_required
+- payment_pending
+- paid
+- queued_for_reconstruction
+- reconstructing
+- reconstruction_failed
+- generating_manifest
+- walking_points_generating
+- ai_metadata_processing
+- ready_for_review
+- published
+- cancelled
+
+3. tour.tour_assets
+- id UUID primary key
+- tour_id UUID not null
+- asset_type TEXT not null
+- storage_bucket TEXT not null
+- storage_path TEXT not null
+- public_url TEXT
+- format TEXT
+- size_bytes BIGINT
+- created_at TIMESTAMPTZ
+
+4. tour.tour_rooms
+- id UUID primary key
+- tour_id UUID not null
+- name TEXT not null
+- room_type TEXT
+- sort_order INT
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+5. tour.tour_nodes
+- id UUID primary key
+- tour_id UUID not null
+- room_id UUID
+- node_key TEXT not null
+- position_x NUMERIC not null
+- position_y NUMERIC not null
+- position_z NUMERIC not null
+- rotation_x NUMERIC default 0
+- rotation_y NUMERIC default 0
+- rotation_z NUMERIC default 0
+- thumbnail_url TEXT
+- sort_order INT
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+6. tour.tour_node_edges
+- id UUID primary key
+- tour_id UUID not null
+- from_node_id UUID not null
+- to_node_id UUID not null
+- edge_type TEXT not null default 'walk'
+- created_at TIMESTAMPTZ
+- unique tour_id, from_node_id, to_node_id
+
+7. tour.tour_hotspots
+- id UUID primary key
+- tour_id UUID not null
+- node_id UUID
+- label TEXT not null
+- description TEXT
+- hotspot_type TEXT not null
+- position_x NUMERIC
+- position_y NUMERIC
+- position_z NUMERIC
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+Schema: reconstruction
+Tables:
+1. reconstruction.provider_jobs
+- id UUID primary key
+- tour_job_id UUID not null
+- provider_name TEXT not null
+- provider_job_id TEXT
+- status TEXT not null
+- request_payload JSONB
+- response_payload JSONB
+- error_message TEXT
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+2. reconstruction.asset_imports
+- id UUID primary key
+- provider_job_id UUID not null
+- source_url TEXT
+- destination_storage_path TEXT
+- asset_type TEXT
+- status TEXT
+- created_at TIMESTAMPTZ
+
+Schema: ai
+Tables:
+1. ai.ai_jobs
+- id UUID primary key
+- property_id UUID
+- tour_id UUID
+- job_type TEXT not null
+- provider_name TEXT not null
+- status TEXT not null
+- input_payload JSONB
+- output_payload JSONB
+- error_message TEXT
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+2. ai.generated_metadata
+- id UUID primary key
+- property_id UUID not null
+- tour_id UUID
+- metadata_type TEXT not null
+- language_code TEXT
+- content JSONB not null
+- reviewed BOOLEAN default false
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+Schema: lead
+Tables:
+1. lead.leads
+- id UUID primary key
+- property_id UUID not null
+- buyer_user_id UUID
+- owner_user_id UUID not null
+- name TEXT
+- email TEXT
+- phone TEXT
+- message TEXT
+- source TEXT
+- status TEXT not null default 'new'
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+2. lead.lead_messages
+- id UUID primary key
+- lead_id UUID not null
+- sender_user_id UUID
+- message TEXT not null
+- created_at TIMESTAMPTZ
+
+Schema: payment
+Tables:
+1. payment.payment_orders
+- id UUID primary key
+- user_id UUID not null
+- property_id UUID
+- purpose TEXT not null
+- amount NUMERIC not null
+- currency TEXT not null default 'LKR'
+- status TEXT not null
+- provider TEXT not null
+- provider_order_id TEXT
+- metadata JSONB
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+Payment purposes:
+- verified_listing
+- ai_tour
+- featured_listing
+- subscription
+- credit_package
+- manual_invoice
+
+Payment statuses:
+- payment_pending
+- payment_processing
+- payment_success
+- payment_failed
+- payment_cancelled
+- refund_pending
+- refunded
+- credit_issued
+
+2. payment.payment_transactions
+- id UUID primary key
+- payment_order_id UUID not null
+- provider TEXT not null
+- provider_payment_id TEXT
+- amount NUMERIC not null
+- currency TEXT not null
+- status TEXT not null
+- raw_provider_response JSONB
+- created_at TIMESTAMPTZ
+
+3. payment.payment_webhook_events
+- id UUID primary key
+- provider TEXT not null
+- event_type TEXT
+- provider_event_id TEXT
+- raw_payload JSONB not null
+- signature TEXT
+- processed BOOLEAN default false
+- processed_at TIMESTAMPTZ
+- created_at TIMESTAMPTZ
+
+4. payment.invoices
+- id UUID primary key
+- user_id UUID not null
+- invoice_number TEXT unique not null
+- status TEXT not null
+- total_amount NUMERIC not null
+- currency TEXT not null default 'LKR'
+- issued_at TIMESTAMPTZ
+- paid_at TIMESTAMPTZ
+
+5. payment.invoice_items
+- id UUID primary key
+- invoice_id UUID not null
+- description TEXT not null
+- quantity INT not null default 1
+- unit_amount NUMERIC not null
+- total_amount NUMERIC not null
+
+6. payment.refunds
+- id UUID primary key
+- payment_order_id UUID not null
+- amount NUMERIC not null
+- currency TEXT not null
+- reason TEXT
+- status TEXT not null
+- created_by UUID
+- created_at TIMESTAMPTZ
+- processed_at TIMESTAMPTZ
+
+7. payment.seller_credits
+- id UUID primary key
+- user_id UUID not null
+- amount NUMERIC not null
+- currency TEXT not null default 'LKR'
+- reason TEXT
+- status TEXT not null
+- expires_at TIMESTAMPTZ
+- created_at TIMESTAMPTZ
+
+8. payment.subscription_plans
+- id UUID primary key
+- code TEXT unique not null
+- name TEXT not null
+- price_lkr NUMERIC not null
+- interval TEXT not null
+- features JSONB
+- active BOOLEAN default true
+- created_at TIMESTAMPTZ
+
+9. payment.subscriptions
+- id UUID primary key
+- user_id UUID not null
+- plan_id UUID not null
+- status TEXT not null
+- current_period_start TIMESTAMPTZ
+- current_period_end TIMESTAMPTZ
+- provider_subscription_id TEXT
+- created_at TIMESTAMPTZ
+- updated_at TIMESTAMPTZ
+
+Schema: admin
+Tables:
+1. admin.admin_reviews
+- id UUID primary key
+- entity_type TEXT not null
+- entity_id UUID not null
+- status TEXT not null
+- reviewed_by UUID
+- notes TEXT
+- created_at TIMESTAMPTZ
+- reviewed_at TIMESTAMPTZ
+
+2. admin.audit_logs
+- id UUID primary key
+- actor_user_id UUID
+- action TEXT not null
+- entity_type TEXT
+- entity_id UUID
+- ip_address TEXT
+- user_agent TEXT
+- metadata JSONB
+- created_at TIMESTAMPTZ
+
+Schema: analytics
+Tables:
+1. analytics.events
+- id UUID primary key
+- property_id UUID
+- tour_id UUID
+- user_id UUID
+- anonymous_id TEXT
+- event_type TEXT not null
+- event_payload JSONB
+- created_at TIMESTAMPTZ
+
+2. analytics.daily_property_stats
+- id UUID primary key
+- property_id UUID not null
+- date DATE not null
+- views INT default 0
+- tour_opens INT default 0
+- leads INT default 0
+- saves INT default 0
+- unique_visitors INT default 0
+- unique property_id, date
+
+Firestore collections:
+Use Firestore for realtime data only.
+
+Collections:
+/notifications/{notificationId}
+Fields:
+- userId
+- type
+- title
+- body
+- read
+- createdAt
+- metadata
+
+/users/{userId}/notification_feed/{notificationId}
+Optional denormalized per-user feed.
+
+/tourStatus/{tourJobId}
+Fields:
+- propertyId
+- ownerUserId
+- status
+- progressPercent
+- message
+- updatedAt
+
+/leadsRealtime/{leadId}
+Fields:
+- propertyId
+- ownerUserId
+- buyerUserId
+- status
+- lastMessage
+- updatedAt
+
+/leadsRealtime/{leadId}/messages/{messageId}
+Fields:
+- senderUserId
+- message
+- createdAt
+
+/adminAlerts/{alertId}
+Fields:
+- type
+- severity
+- status
+- title
+- body
+- entityType
+- entityId
+- createdAt
+
+Important:
+Firestore is a mirror for realtime UX, not the source of truth for payments/listings.
+If Firestore and PostgreSQL conflict, PostgreSQL wins.
+Services should publish events after PostgreSQL commits, then update Firestore projections.
+
+Firebase Storage / GCS path design:
+Use clear private/public separation.
+
+Private uploads:
+/private/users/{userId}/documents/{documentId}/{filename}
+/private/properties/{propertyId}/raw-videos/{mediaId}/{filename}
+/private/properties/{propertyId}/verification/{documentId}/{filename}
+
+Public published media:
+/public/properties/{propertyId}/photos/{mediaId}/{filename}
+/public/tours/{tourId}/assets/{assetName}
+/public/tours/{tourId}/thumbs/{nodeId}.jpg
+/public/tours/{tourId}/manifest/tour_manifest.json
+
+Rules:
+- Owner can upload to own private listing paths.
+- Buyers cannot read private documents.
+- Published listing photos can be public.
+- Published tour assets can be public/CDN accessible.
+- Raw videos should remain private.
+- Admin can access private review documents through backend-signed access only.
+- Prefer signed URLs for sensitive files.
+
+Tour manifest schema:
+Generate and document tour_manifest.json.
+
+Example:
+{
+  "tour_id": "tour_123",
+  "property_id": "property_123",
+  "version": 1,
+  "asset": {
+    "type": "gaussian_splat",
+    "format": "splat",
+    "url": "https://cdn.example.com/public/tours/tour_123/assets/model.splat"
+  },
+  "start_node_id": "node_entrance",
+  "rooms": [
+    {
+      "id": "room_living",
+      "name": "Living Room",
+      "type": "living_room",
+      "node_ids": ["node_living_1", "node_living_2"]
+    }
+  ],
+  "nodes": [
+    {
+      "id": "node_entrance",
+      "room_id": "room_entrance",
+      "position": [0, 1.6, 0],
+      "rotation": [0, 90, 0],
+      "next": ["node_living_1"],
+      "thumbnail_url": "https://cdn.example.com/public/tours/tour_123/thumbs/node_entrance.jpg"
+    }
+  ],
+  "hotspots": [
+    {
+      "id": "hotspot_1",
+      "node_id": "node_living_1",
+      "label": "Large front window",
+      "type": "feature",
+      "position": [1.2, 1.4, -2.1]
+    }
+  ]
+}
+
+3D reconstruction provider abstraction:
+Create interface:
+
+type ReconstructionProvider interface {
+    CreateJob(ctx context.Context, input CreateReconstructionJobInput) (*ReconstructionJob, error)
+    GetJobStatus(ctx context.Context, providerJobID string) (*ReconstructionJobStatus, error)
+    GetAssets(ctx context.Context, providerJobID string) (*ReconstructionAssets, error)
+    CancelJob(ctx context.Context, providerJobID string) error
+    DeleteAssets(ctx context.Context, providerJobID string) error
+}
+
+Implement:
+- MockReconstructionProvider
+- TeleportProvider placeholder
+- FutureInternalGaussianSplatProvider placeholder
+
+AI provider abstraction:
+type AIMetadataProvider interface {
+    GenerateListingDescription(ctx context.Context, input ListingDescriptionInput) (*ListingDescriptionOutput, error)
+    TranslateListing(ctx context.Context, input TranslateListingInput) (*TranslateListingOutput, error)
+    DetectRooms(ctx context.Context, input RoomDetectionInput) (*RoomDetectionOutput, error)
+    SuggestHotspots(ctx context.Context, input HotspotSuggestionInput) (*HotspotSuggestionOutput, error)
+}
+
+Implement:
+- MockAIProvider
+- OpenAIProvider placeholder
+
+Payment provider abstraction:
+type PaymentProvider interface {
+    CreateCheckoutSession(ctx context.Context, input CreateCheckoutInput) (*CheckoutSession, error)
+    VerifyWebhook(ctx context.Context, payload []byte, signature string) (*PaymentWebhookEvent, error)
+    RefundPayment(ctx context.Context, input RefundInput) (*RefundResult, error)
+    GetPaymentStatus(ctx context.Context, providerPaymentID string) (*PaymentStatus, error)
+}
+
+Implement:
+- MockPaymentProvider
+- PayHereProvider placeholder
+- WebXPayProvider placeholder
+
+AI tour generation flow:
+1. Owner creates listing.
+2. Owner uploads walkthrough video to Firebase Storage/GCS.
+3. media-service records media asset.
+4. media-service publishes media.video_uploaded.v1.
+5. tour-service creates tour job.
+6. reconstruction-service or media worker performs video quality check.
+7. If quality fails:
+   - mark tour job quality_failed
+   - update Firestore /tourStatus/{tourJobId}
+   - notify owner with retake instructions
+8. If quality passes:
+   - mark payment_required
+   - payment-service creates AI tour payment order
+9. Owner pays using gateway.
+10. payment-service verifies webhook.
+11. payment-service publishes payment.succeeded.v1.
+12. tour-service marks tour job paid.
+13. reconstruction-service creates external reconstruction job.
+14. reconstruction-service stores provider job record.
+15. reconstruction-service polls or receives webhook.
+16. On completion:
+   - download/fetch assets
+   - store generated model assets in GCS
+   - publish reconstruction.completed.v1
+17. walking-point-service generates nodes, edges, rooms.
+18. ai-metadata-service generates labels, descriptions, translations, hotspots.
+19. tour-service creates tour_manifest.json.
+20. media-service stores manifest and public tour assets.
+21. tour-service marks ready_for_review.
+22. Owner/admin previews and edits.
+23. Listing/tour is published.
+
+Frontend pages:
+Public:
+- /
+- /search
+- /property/[slug]
+- /tour/[slug]
+
+Owner:
+- /owner/dashboard
+- /owner/listings
+- /owner/listings/new
+- /owner/listings/[id]/edit
+- /owner/listings/[id]/upload
+- /owner/listings/[id]/processing
+- /owner/listings/[id]/payment
+- /owner/listings/[id]/preview
+- /owner/listings/[id]/leads
+- /owner/payments
+- /owner/verification
+
+Admin:
+- /admin/dashboard
+- /admin/listings
+- /admin/listings/[id]
+- /admin/verification
+- /admin/tour-jobs
+- /admin/failed-tours
+- /admin/payments
+- /admin/refunds
+- /admin/users
+- /admin/audit-logs
+
+API endpoints:
+
+Gateway/Auth:
+- GET /v1/me
+- GET /v1/health
+
+Listings:
+- POST /v1/listings
+- GET /v1/listings
+- GET /v1/listings/:id
+- GET /v1/listings/slug/:slug
+- PATCH /v1/listings/:id
+- DELETE /v1/listings/:id
+- POST /v1/listings/:id/submit-review
+- POST /v1/listings/:id/publish
+- POST /v1/listings/:id/unpublish
+
+Media:
+- POST /v1/media/upload-session
+- POST /v1/media/complete-upload
+- GET /v1/media/:id
+- DELETE /v1/media/:id
+
+Tour:
+- POST /v1/listings/:id/tour-jobs
+- GET /v1/tour-jobs/:id
+- POST /v1/tour-jobs/:id/cancel
+- GET /v1/tours/:slug
+- GET /v1/tours/:id/manifest
+- PATCH /v1/tours/:id/manifest
+- POST /v1/tours/:id/publish
+- POST /v1/tours/:id/unpublish
+
+Walking points:
+- GET /v1/tours/:id/nodes
+- POST /v1/tours/:id/nodes
+- PATCH /v1/tours/:id/nodes/:nodeId
+- DELETE /v1/tours/:id/nodes/:nodeId
+- POST /v1/tours/:id/edges
+- DELETE /v1/tours/:id/edges/:edgeId
+
+Leads:
+- POST /v1/listings/:id/leads
+- GET /v1/owner/leads
+- GET /v1/owner/leads/:id
+- PATCH /v1/owner/leads/:id/status
+
+Payments:
+- POST /v1/payments/orders
+- GET /v1/payments/orders/:id
+- POST /v1/payments/orders/:id/checkout
+- GET /v1/payments/orders/:id/status
+- POST /v1/webhooks/payhere
+- POST /v1/webhooks/webxpay
+
+Verification:
+- POST /v1/verification/documents
+- GET /v1/verification/status
+- GET /v1/listings/:id/trust-score
+
+Admin:
+- GET /v1/admin/listings
+- POST /v1/admin/listings/:id/approve
+- POST /v1/admin/listings/:id/reject
+- GET /v1/admin/tour-jobs
+- POST /v1/admin/tour-jobs/:id/retry
+- GET /v1/admin/verification
+- POST /v1/admin/verification/:id/approve
+- POST /v1/admin/verification/:id/reject
+- GET /v1/admin/payments
+- POST /v1/admin/payments/:id/refund
+- GET /v1/admin/audit-logs
+
+Security requirements:
+- Use Firebase Auth.
+- Frontend receives Firebase ID token.
+- API Gateway verifies Firebase ID token using Firebase Admin SDK.
+- Never trust client-supplied user ID.
+- Use role-based access control.
+- Owner can only access own listings/media/leads.
+- Buyer cannot access private documents.
+- Admin access must be checked and audit logged.
+- Uploaded private documents must not be public.
+- Use signed URLs for private documents/raw videos.
+- Public tour assets are only public after publishing.
+- Validate file type and file size.
+- Do not store payment card data.
+- Only mark payment success after verified gateway webhook.
+- Payment webhooks must be idempotent.
+- Admin refunds must be audit logged.
+- Use App Check if useful for frontend abuse prevention.
+- Use rate limiting on public endpoints.
+- Store secrets only in environment variables/secret manager.
+
+Local development:
+Create Docker Compose with:
+- api-gateway
+- selected core services
+- PostgreSQL
+- Redis or NATS
+- Firebase emulator suite if practical
+- optional MinIO as local storage substitute
+- mock reconstruction provider
+- mock AI provider
+- mock payment provider
+
+Production direction:
+- Google Cloud Run or Kubernetes for services
+- Firebase Hosting or Vercel for frontend
+- Firebase Auth
+- Firebase Storage / GCS
+- Cloud SQL PostgreSQL / Firebase SQL Connect
+- Firestore
+- Pub/Sub
+- Cloud Tasks if needed
+- Cloud Logging/Monitoring
+- CDN for public tour assets
+
+Observability:
+- Structured JSON logs
+- Request ID correlation
+- Trace ID across services
+- Job ID in all tour-processing logs
+- Metrics:
+  - video uploads
+  - video quality failures
+  - reconstruction success rate
+  - average reconstruction time
+  - AI metadata cost
+  - payment conversion
+  - lead conversion
+  - tour views
+  - failed jobs
+- Error tracking
+- Admin failed-job dashboard
+
+Deliverables:
+1. Full microservice architecture document.
+2. Repository structure.
+3. PostgreSQL schemas and migrations.
+4. Firestore collections and security rules.
+5. Firebase Storage path design and security rules.
+6. Event catalog.
+7. REST API contract.
+8. Go service skeletons.
+9. API Gateway skeleton with Firebase Auth verification.
+10. Mock provider implementations:
+    - mock reconstruction
+    - mock payment
+    - mock AI
+11. Tour manifest schema.
+12. Next.js frontend skeleton.
+13. Docker Compose local setup.
+14. README with setup instructions.
+15. .env.example files.
+16. Do not use real API keys.
+17. Keep the architecture production-grade but MVP-executable.
+
+Quality rules:
+- Keep each service small but meaningful.
+- Do not create fake complexity.
+- Use clear domain boundaries.
+- Use interfaces for external providers.
+- Use event-driven processing for long jobs.
+- PostgreSQL is the source of truth.
+- Firestore is for realtime projections, not payment/listing truth.
+- Firebase Auth is the identity provider.
+- Firebase Storage/GCS stores files.
+- The system must be easy to start locally with mock providers.
+- The MVP should work even without real 3D/AI/payment APIs by using mocks.

@@ -1,0 +1,44 @@
+rules_version = '2';
+
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function hasRole(role) {
+      return signedIn() && (
+        request.auth.token.role == role ||
+        (request.auth.token.roles is list && request.auth.token.roles.hasAny([role]))
+      );
+    }
+
+    function hasAdminRole() {
+      return hasRole('ADMIN') || hasRole('SUPER_ADMIN');
+    }
+
+    match /public/{path=**} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    match /private/users/{userId}/documents/{documentId}/{filename} {
+      allow create: if signedIn() && request.auth.uid == userId;
+      allow read, update, delete: if false;
+    }
+
+    match /private/properties/{propertyId}/raw-videos/{mediaId}/{filename} {
+      allow create: if signedIn();
+      allow read, update, delete: if false;
+    }
+
+    match /private/properties/{propertyId}/verification/{documentId}/{filename} {
+      allow create: if signedIn();
+      allow read, update, delete: if false;
+    }
+
+    match /{path=**} {
+      allow read, write: if false;
+    }
+  }
+}

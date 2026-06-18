@@ -1,0 +1,61 @@
+html,
+body,
+#root {
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+@media (max-width: 640px) {
+  #root * {
+    min-width: 0;
+  }
+
+  #root section,
+  #root main,
+  #root header,
+  #root footer,
+  #root .max-w-6xl,
+  #root .max-w-5xl,
+  #root .max-w-4xl,
+  #root .max-w-3xl,
+  #root .max-w-2xl {
+    max-width: 100%;
+  }
+
+  #root h1,
+  #root h2,
+  #root h3,
+  #root p,
+  #root span,
+  #root strong,
+  #root button {
+    overflow-wrap: anywhere;
+  }
+
+  #root input[type='range'] {
+    max-width: 100%;
+  }
+
+  #root .font-mono {
+    overflow-wrap: anywhere;
+  }
+
+  #root aside {
+    display: flex;
+    flex-wrap: nowrap !important;
+    overflow-x: auto;
+    align-items: stretch;
+  }
+
+  #root aside button {
+    width: auto !important;
+    flex: 0 0 auto;
+    white-space: nowrap !important;
+  }
+
+  #root aside button span {
+    white-space: nowrap !important;
+    overflow-wrap: normal;
+    word-break: normal;
+  }
+}
