@@ -170,7 +170,7 @@ export const TourViewerPage: React.FC<TourViewerPageProps> = ({
   const activeHotspotObj = activeRoom.hotspots.find(h => h.id === selectedHotspotId);
 
   return (
-    <div className="fixed inset-0 z-50 bg-black text-white flex flex-col font-sans select-none overflow-hidden">
+    <div className="walk-tour fixed inset-0 z-50 bg-black text-white flex flex-col font-sans select-none overflow-hidden">
       {/* 1. TOP STATUS BAR HUD OVERLAY */}
       <header className="bg-black/85 border-b border-gray-900 p-4 shrink-0 flex items-center justify-between z-10">
         <div className="flex items-center gap-3">
@@ -197,6 +197,7 @@ export const TourViewerPage: React.FC<TourViewerPageProps> = ({
 
           <button
             onClick={onExitTour}
+            aria-label="Exit Walkthrough"
             className="bg-gray-900 hover:bg-gray-800 border border-gray-800 text-white p-2 rounded-xl transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold"
           >
             <X className="h-4 w-4" />
@@ -321,6 +322,7 @@ export const TourViewerPage: React.FC<TourViewerPageProps> = ({
                 <button
                   onClick={() => handleRotate('left')}
                   title="Rotate Camera Left"
+                  aria-label="Rotate camera left"
                   className="p-1.5 bg-zinc-900 hover:bg-zinc-800 text-gray-300 hover:text-white rounded-md cursor-pointer transition-colors"
                 >
                   <ArrowLeft className="h-4 w-4" />
@@ -331,6 +333,7 @@ export const TourViewerPage: React.FC<TourViewerPageProps> = ({
                 <button
                   onClick={() => handleRotate('right')}
                   title="Rotate Camera Right"
+                  aria-label="Rotate camera right"
                   className="p-1.5 bg-zinc-900 hover:bg-zinc-800 text-gray-300 hover:text-white rounded-md cursor-pointer transition-colors"
                 >
                   <ArrowRight className="h-4 w-4" />

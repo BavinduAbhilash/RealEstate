@@ -108,7 +108,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
   }, [listings, searchQuery, selectedType, selectedDistrict, selectedCity, maxPrice, minBedrooms, onlyAITour, onlyVerified]);
 
   return (
-    <div className="space-y-6">
+    <div className="walk-search space-y-6">
       {/* Search Header Banner */}
       <div className="bg-linear-to-r from-teal-900 to-indigo-950 text-white rounded-3xl p-6 sm:p-8 border border-teal-850">
         <h2 className="text-xl sm:text-2xl font-display font-medium mb-2">{t.searchProperties}</h2>
@@ -344,6 +344,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                         {/* Save Button */}
                         <button
                           onClick={(e) => handleToggleSave(property.id, e)}
+                          aria-label={isSaved ? `Remove ${property.title} from saved properties` : `Save ${property.title}`}
                           className={`absolute top-2 right-2 h-7 w-7 rounded flex items-center justify-center transition-colors backdrop-blur-md ${
                             isSaved ? 'bg-rose-50 text-rose-600' : 'bg-slate-905/65 text-white hover:bg-slate-900/85'
                           }`}

@@ -90,7 +90,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
   };
 
   return (
-    <div className="space-y-8 pb-16">
+    <div className="walk-details space-y-8 pb-16">
       {/* Back button Row */}
       <button
         onClick={onNavigateBack}
@@ -177,6 +177,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
                 <button
                   key={idx}
                   onClick={() => setActiveImageIdx(idx)}
+                  aria-label={`View photo ${idx + 1} of ${property.title}`}
                   className={`relative h-16 w-24 rounded-lg overflow-hidden border-2 shrink-0 ${
                     activeImageIdx === idx ? 'border-teal-600' : 'border-transparent opacity-75'
                   }`}

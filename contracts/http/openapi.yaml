@@ -1,0 +1,282 @@
+openapi: 3.1.1
+info:
+  title: CryptoGate RealEstate API
+  version: 1.0.0
+  license:
+    name: Proprietary
+    identifier: LicenseRef-Proprietary
+  summary: Canonical contract for every route exposed by the RealEstate API gateway.
+  description: |
+    Compatibility-preserving v1 contract. Every operation declares its owning service,
+    authentication boundary, traffic class, and idempotency policy. The gateway route
+    catalog is the executable source and CI verifies this file has the same operations.
+jsonSchemaDialect: https://json-schema.org/draft/2020-12/schema
+servers:
+  - url: /
+    description: API gateway at the same origin as the contract.
+tags:
+  - {name: System, description: Gateway health and compatibility operations.}
+  - {name: Public, description: Anonymous property discovery and lead-capture operations.}
+  - {name: Owner, description: Authenticated property-owner workflows with object-level authorization.}
+  - {name: Admin, description: Privileged operational and moderation workflows.}
+  - {name: Webhooks, description: Signed callbacks from trusted external providers.}
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get: {summary: Health legacy, operationId: healthLegacy, tags: [System], x-route-name: health.legacy, x-owner-service: api-gateway, x-auth-mode: public, x-traffic-class: health, security: [], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/health:
+    get: {summary: Health v1, operationId: healthV1, tags: [System], x-route-name: health.v1, x-owner-service: api-gateway, x-auth-mode: public, x-traffic-class: health, security: [], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/me:
+    get: {summary: Get current identity, operationId: getCurrentIdentity, tags: [Owner], x-route-name: identity.me, x-owner-service: user-service, x-auth-mode: authenticated, x-traffic-class: owner-read, responses: {'200': {$ref: '#/components/responses/Success'}, '401': {$ref: '#/components/responses/Unauthorized'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+
+  /v1/public/listings:
+    get: {summary: List public listings, operationId: listPublicListings, tags: [Public], x-route-name: public.listings.list, x-owner-service: search-service, x-auth-mode: public, x-traffic-class: public-read, security: [], parameters: [{$ref: '#/components/parameters/PageSize'}, {$ref: '#/components/parameters/Cursor'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/public/search/listings:
+    get: {summary: Search public listings, operationId: searchPublicListings, tags: [Public], x-route-name: public.listings.search, x-owner-service: search-service, x-auth-mode: public, x-traffic-class: public-read, security: [], parameters: [{$ref: '#/components/parameters/PageSize'}, {$ref: '#/components/parameters/Cursor'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/public/listings/{slug}:
+    get: {summary: Get public listing, operationId: getPublicListing, tags: [Public], x-route-name: public.listings.detail, x-owner-service: listing-service, x-auth-mode: public, x-traffic-class: public-read, security: [], parameters: [{$ref: '#/components/parameters/Slug'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/public/listings/{id}/trust-score:
+    get: {summary: Get public trust score, operationId: getPublicTrustScore, tags: [Public], x-route-name: public.listings.trust, x-owner-service: verification-service, x-auth-mode: public, x-traffic-class: public-read, security: [], parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/public/tours/{slug}:
+    get: {summary: Get public tour, operationId: getPublicTour, tags: [Public], x-route-name: public.tours.detail, x-owner-service: tour-service, x-auth-mode: public, x-traffic-class: public-read, security: [], parameters: [{$ref: '#/components/parameters/Slug'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/public/tours/{slug}/manifest:
+    get: {summary: Get public tour manifest, operationId: getPublicTourManifest, tags: [Public], x-route-name: public.tours.manifest, x-owner-service: tour-service, x-auth-mode: public, x-traffic-class: public-read, security: [], parameters: [{$ref: '#/components/parameters/Slug'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/public/listings/{id}/leads:
+    post: {summary: Create public lead, operationId: createPublicLead, tags: [Public], x-route-name: public.leads.create, x-owner-service: lead-service, x-auth-mode: public, x-traffic-class: public-write, x-idempotency-required: false, security: [], parameters: [{$ref: '#/components/parameters/Id'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'201': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/public/analytics/events:
+    post: {summary: Create public analytics event, operationId: createPublicAnalyticsEvent, tags: [Public], x-route-name: public.analytics.create, x-owner-service: analytics-service, x-auth-mode: public, x-traffic-class: public-write, x-idempotency-required: false, security: [], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'201': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/webhooks/mock-payment:
+    post: {summary: Receive mock payment webhook, operationId: receiveMockPaymentWebhook, tags: [Webhooks], x-route-name: webhooks.mock-payment, x-owner-service: payment-service, x-auth-mode: public, x-traffic-class: webhook, x-idempotency-required: true, security: [], parameters: [{$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+
+  /v1/owner/listings:
+    get: {summary: List owner listings, operationId: listOwnerListings, tags: [Owner], x-route-name: owner.listings.list, x-owner-service: listing-service, x-auth-mode: owner, x-traffic-class: owner-read, parameters: [{$ref: '#/components/parameters/PageSize'}, {$ref: '#/components/parameters/Cursor'}], responses: {'200': {$ref: '#/components/responses/Success'}, '401': {$ref: '#/components/responses/Unauthorized'}, '403': {$ref: '#/components/responses/Forbidden'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+    post: {summary: Create owner listing, operationId: createOwnerListing, tags: [Owner], x-route-name: owner.listings.create, x-owner-service: listing-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'201': {$ref: '#/components/responses/Success'}, '401': {$ref: '#/components/responses/Unauthorized'}, '403': {$ref: '#/components/responses/Forbidden'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/listings/{id}:
+    get: {summary: Get owner listing, operationId: getOwnerListing, tags: [Owner], x-route-name: owner.listings.detail, x-owner-service: listing-service, x-auth-mode: owner, x-traffic-class: owner-read, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {$ref: '#/components/responses/Success'}, '403': {$ref: '#/components/responses/Forbidden'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+    patch: {summary: Update owner listing, operationId: updateOwnerListing, tags: [Owner], x-route-name: owner.listings.update, x-owner-service: listing-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'200': {$ref: '#/components/responses/Success'}, '403': {$ref: '#/components/responses/Forbidden'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/listings/{id}/submit-review:
+    post: {summary: Submit owner listing review, operationId: submitOwnerListingReview, tags: [Owner], x-route-name: owner.listings.submit-review, x-owner-service: listing-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/listings/{id}/publish:
+    post: {summary: Publish owner listing, operationId: publishOwnerListing, tags: [Owner], x-route-name: owner.listings.publish, x-owner-service: listing-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/listings/{id}/unpublish:
+    post: {summary: Unpublish owner listing, operationId: unpublishOwnerListing, tags: [Owner], x-route-name: owner.listings.unpublish, x-owner-service: listing-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/media/upload-sessions:
+    post: {summary: Create owner upload session, operationId: createOwnerUploadSession, tags: [Owner], x-route-name: owner.media.upload-session, x-owner-service: media-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'201': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/media/assets:
+    post: {summary: Create owner media asset, operationId: createOwnerMediaAsset, tags: [Owner], x-route-name: owner.media.assets.create, x-owner-service: media-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'201': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/listings/{id}/media:
+    post: {summary: Attach owner listing media, operationId: attachOwnerListingMedia, tags: [Owner], x-route-name: owner.listings.media.create, x-owner-service: media-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'201': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/media/assets/{id}:
+    get: {summary: Get owner media asset, operationId: getOwnerMediaAsset, tags: [Owner], x-route-name: owner.media.assets.detail, x-owner-service: media-service, x-auth-mode: owner, x-traffic-class: owner-read, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/verification/identity:
+    post: {summary: Submit owner identity, operationId: submitOwnerIdentity, tags: [Owner], x-route-name: owner.verification.identity, x-owner-service: verification-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'201': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/verification/status:
+    get: {summary: Get owner verification status, operationId: getOwnerVerificationStatus, tags: [Owner], x-route-name: owner.verification.status, x-owner-service: verification-service, x-auth-mode: owner, x-traffic-class: owner-read, responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/listings/{id}/documents:
+    get: {summary: List owner documents, operationId: listOwnerDocuments, tags: [Owner], x-route-name: owner.documents.list, x-owner-service: document-service, x-auth-mode: owner, x-traffic-class: owner-read, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+    post: {summary: Create owner document, operationId: createOwnerDocument, tags: [Owner], x-route-name: owner.documents.create, x-owner-service: document-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'201': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/payments/orders:
+    post: {summary: Create owner payment order, operationId: createOwnerPaymentOrder, tags: [Owner], x-route-name: owner.payments.orders.create, x-owner-service: payment-service, x-auth-mode: owner, x-traffic-class: payment, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'201': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/payments/orders/{id}:
+    get: {summary: Get owner payment order, operationId: getOwnerPaymentOrder, tags: [Owner], x-route-name: owner.payments.orders.detail, x-owner-service: payment-service, x-auth-mode: owner, x-traffic-class: payment, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/payments/orders/{id}/checkout:
+    post: {summary: Checkout owner payment order, operationId: checkoutOwnerPaymentOrder, tags: [Owner], x-route-name: owner.payments.orders.checkout, x-owner-service: payment-service, x-auth-mode: owner, x-traffic-class: payment, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/OptionalJsonBody'}, responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/payments/orders/{id}/status:
+    get: {summary: Get owner payment status, operationId: getOwnerPaymentStatus, tags: [Owner], x-route-name: owner.payments.orders.status, x-owner-service: payment-service, x-auth-mode: owner, x-traffic-class: payment, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/invoices:
+    get: {summary: List owner invoices, operationId: listOwnerInvoices, tags: [Owner], x-route-name: owner.invoices.list, x-owner-service: billing-service, x-auth-mode: owner, x-traffic-class: owner-read, parameters: [{$ref: '#/components/parameters/PageSize'}, {$ref: '#/components/parameters/Cursor'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/listings/{id}/tour-jobs:
+    post: {summary: Create owner tour job, operationId: createOwnerTourJob, tags: [Owner], x-route-name: owner.tour-jobs.create, x-owner-service: tour-service, x-auth-mode: owner, x-traffic-class: compute, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'201': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/tour-jobs/{id}:
+    get: {summary: Get owner tour job, operationId: getOwnerTourJob, tags: [Owner], x-route-name: owner.tour-jobs.detail, x-owner-service: tour-service, x-auth-mode: owner, x-traffic-class: owner-read, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/tour-jobs/{id}/cancel:
+    post: {summary: Cancel owner tour job, operationId: cancelOwnerTourJob, tags: [Owner], x-route-name: owner.tour-jobs.cancel, x-owner-service: tour-service, x-auth-mode: owner, x-traffic-class: compute, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/tours/{id}/publish:
+    post: {summary: Publish owner tour, operationId: publishOwnerTour, tags: [Owner], x-route-name: owner.tours.publish, x-owner-service: tour-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/tours/{id}/nodes:
+    get: {summary: List owner tour nodes, operationId: listOwnerTourNodes, tags: [Owner], x-route-name: owner.tours.nodes.list, x-owner-service: walking-point-service, x-auth-mode: owner, x-traffic-class: owner-read, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+    post: {summary: Create owner tour node, operationId: createOwnerTourNode, tags: [Owner], x-route-name: owner.tours.nodes.create, x-owner-service: walking-point-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'201': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/tours/{id}/nodes/{nodeId}:
+    patch: {summary: Update owner tour node, operationId: updateOwnerTourNode, tags: [Owner], x-route-name: owner.tours.nodes.update, x-owner-service: walking-point-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/NodeId'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+    delete: {summary: Delete owner tour node, operationId: deleteOwnerTourNode, tags: [Owner], x-route-name: owner.tours.nodes.delete, x-owner-service: walking-point-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/NodeId'}, {$ref: '#/components/parameters/IdempotencyKey'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/tours/{id}/edges:
+    post: {summary: Create owner tour edge, operationId: createOwnerTourEdge, tags: [Owner], x-route-name: owner.tours.edges.create, x-owner-service: walking-point-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'201': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/tours/{id}/edges/{edgeId}:
+    delete: {summary: Delete owner tour edge, operationId: deleteOwnerTourEdge, tags: [Owner], x-route-name: owner.tours.edges.delete, x-owner-service: walking-point-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/EdgeId'}, {$ref: '#/components/parameters/IdempotencyKey'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/leads:
+    get: {summary: List owner leads, operationId: listOwnerLeads, tags: [Owner], x-route-name: owner.leads.list, x-owner-service: lead-service, x-auth-mode: owner, x-traffic-class: owner-read, parameters: [{$ref: '#/components/parameters/PageSize'}, {$ref: '#/components/parameters/Cursor'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/leads/{id}:
+    get: {summary: Get owner lead, operationId: getOwnerLead, tags: [Owner], x-route-name: owner.leads.detail, x-owner-service: lead-service, x-auth-mode: owner, x-traffic-class: owner-read, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/leads/{id}/status:
+    patch: {summary: Update owner lead status, operationId: updateOwnerLeadStatus, tags: [Owner], x-route-name: owner.leads.status, x-owner-service: lead-service, x-auth-mode: owner, x-traffic-class: owner-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/owner/listings/{id}/analytics:
+    get: {summary: Get owner listing analytics, operationId: getOwnerListingAnalytics, tags: [Owner], x-route-name: owner.listings.analytics, x-owner-service: analytics-service, x-auth-mode: owner, x-traffic-class: owner-read, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+
+  /v1/admin/listings:
+    get: {summary: List admin listings, operationId: listAdminListings, tags: [Admin], x-route-name: admin.listings.list, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-read, parameters: [{$ref: '#/components/parameters/PageSize'}, {$ref: '#/components/parameters/Cursor'}], responses: {'200': {$ref: '#/components/responses/Success'}, '403': {$ref: '#/components/responses/Forbidden'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/listings/{id}:
+    get: {summary: Get admin listing, operationId: getAdminListing, tags: [Admin], x-route-name: admin.listings.detail, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-read, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/listings/{id}/approve:
+    post: {summary: Approve admin listing, operationId: approveAdminListing, tags: [Admin], x-route-name: admin.listings.approve, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/OptionalJsonBody'}, responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/listings/{id}/reject:
+    post: {summary: Reject admin listing, operationId: rejectAdminListing, tags: [Admin], x-route-name: admin.listings.reject, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/verification:
+    get: {summary: List admin verification, operationId: listAdminVerification, tags: [Admin], x-route-name: admin.verification.list, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-read, parameters: [{$ref: '#/components/parameters/PageSize'}, {$ref: '#/components/parameters/Cursor'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/verification/{id}/approve:
+    post: {summary: Approve admin verification, operationId: approveAdminVerification, tags: [Admin], x-route-name: admin.verification.approve, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/OptionalJsonBody'}, responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/verification/{id}/reject:
+    post: {summary: Reject admin verification, operationId: rejectAdminVerification, tags: [Admin], x-route-name: admin.verification.reject, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/tour-jobs:
+    get: {summary: List admin tour jobs, operationId: listAdminTourJobs, tags: [Admin], x-route-name: admin.tour-jobs.list, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-read, parameters: [{$ref: '#/components/parameters/PageSize'}, {$ref: '#/components/parameters/Cursor'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/tour-jobs/{id}:
+    get: {summary: Get admin tour job, operationId: getAdminTourJob, tags: [Admin], x-route-name: admin.tour-jobs.detail, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-read, parameters: [{$ref: '#/components/parameters/Id'}], responses: {'200': {$ref: '#/components/responses/Success'}, '404': {$ref: '#/components/responses/NotFound'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/tour-jobs/{id}/retry:
+    post: {summary: Retry admin tour job, operationId: retryAdminTourJob, tags: [Admin], x-route-name: admin.tour-jobs.retry, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/tour-jobs/{id}/cancel:
+    post: {summary: Cancel admin tour job, operationId: cancelAdminTourJob, tags: [Admin], x-route-name: admin.tour-jobs.cancel, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/payments:
+    get: {summary: List admin payments, operationId: listAdminPayments, tags: [Admin], x-route-name: admin.payments.list, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-read, parameters: [{$ref: '#/components/parameters/PageSize'}, {$ref: '#/components/parameters/Cursor'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/payments/{id}/refund:
+    post: {summary: Refund admin payment, operationId: refundAdminPayment, tags: [Admin], x-route-name: admin.payments.refund, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/payments/{id}/credit-owner:
+    post: {summary: Credit owner admin payment, operationId: creditOwnerAdminPayment, tags: [Admin], x-route-name: admin.payments.credit-owner, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-write, x-idempotency-required: true, parameters: [{$ref: '#/components/parameters/Id'}, {$ref: '#/components/parameters/IdempotencyKey'}], requestBody: {$ref: '#/components/requestBodies/JsonBody'}, responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/analytics/overview:
+    get: {summary: Get admin analytics overview, operationId: getAdminAnalyticsOverview, tags: [Admin], x-route-name: admin.analytics.overview, x-owner-service: analytics-service, x-auth-mode: admin, x-traffic-class: admin-read, responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/audit-logs:
+    get: {summary: List admin audit logs, operationId: listAdminAuditLogs, tags: [Admin], x-route-name: admin.audit-logs.list, x-owner-service: admin-service, x-auth-mode: admin, x-traffic-class: admin-read, parameters: [{$ref: '#/components/parameters/PageSize'}, {$ref: '#/components/parameters/Cursor'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+  /v1/admin/users:
+    get: {summary: List admin users, operationId: listAdminUsers, tags: [Admin], x-route-name: admin.users.list, x-owner-service: user-service, x-auth-mode: admin, x-traffic-class: admin-read, parameters: [{$ref: '#/components/parameters/PageSize'}, {$ref: '#/components/parameters/Cursor'}], responses: {'200': {$ref: '#/components/responses/Success'}, '429': {$ref: '#/components/responses/TooManyRequests'}, default: {$ref: '#/components/responses/Error'}}}
+
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: Firebase ID token
+  parameters:
+    Id:
+      name: id
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    Slug:
+      name: slug
+      in: path
+      required: true
+      schema: {type: string, minLength: 1, maxLength: 200}
+    NodeId:
+      name: nodeId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    EdgeId:
+      name: edgeId
+      in: path
+      required: true
+      schema: {type: string, format: uuid}
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: true
+      description: Opaque client key scoped to the authenticated subject and route. Reuse only for an identical request.
+      schema: {type: string, minLength: 16, maxLength: 128, pattern: '^[A-Za-z0-9._:-]+$'}
+    PageSize:
+      name: page_size
+      in: query
+      required: false
+      schema: {type: integer, minimum: 1, maximum: 100, default: 20}
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema: {type: string, maxLength: 512}
+  requestBodies:
+    JsonBody:
+      required: true
+      content:
+        application/json:
+          schema: {type: object, additionalProperties: true, maxProperties: 100}
+    OptionalJsonBody:
+      required: false
+      content:
+        application/json:
+          schema: {type: object, additionalProperties: true, maxProperties: 100}
+  headers:
+    RequestId:
+      description: End-to-end request correlation identifier.
+      schema: {type: string, maxLength: 128}
+    RateLimit:
+      description: Current quota hint using the active IETF HTTPAPI draft format.
+      schema: {type: string}
+    RateLimitPolicy:
+      description: Policy identifier, quota and window hint.
+      schema: {type: string}
+    RetryAfter:
+      description: Seconds before a throttled client should retry.
+      schema: {type: integer, minimum: 1}
+  schemas:
+    SuccessEnvelope:
+      type: object
+      required: [success, data, error, request_id]
+      properties:
+        success: {const: true}
+        data: {}
+        error: {type: 'null'}
+        request_id: {type: string}
+    ErrorEnvelope:
+      type: object
+      required: [success, data, error, request_id]
+      properties:
+        success: {const: false}
+        data: {type: 'null'}
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string}
+            message: {type: string}
+            details: {type: object, additionalProperties: true}
+        request_id: {type: string}
+  responses:
+    Success:
+      description: Successful response envelope.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/RequestId'}
+        RateLimit: {$ref: '#/components/headers/RateLimit'}
+        RateLimit-Policy: {$ref: '#/components/headers/RateLimitPolicy'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/SuccessEnvelope'}
+    Error:
+      description: Error response envelope.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/RequestId'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+    Unauthorized:
+      description: A valid bearer token is required.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+    Forbidden:
+      description: The authenticated subject lacks the required role or object access.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+    NotFound:
+      description: The resource does not exist or is not visible to this subject.
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorEnvelope'}
+    TooManyRequests:
+      description: Route/client quota exceeded.
+      headers:
+        X-Request-ID: {$ref: '#/components/headers/RequestId'}
+        RateLimit: {$ref: '#/components/headers/RateLimit'}
+        RateLimit-Policy: {$ref: '#/components/headers/RateLimitPolicy'}
+        Retry-After: {$ref: '#/components/headers/RetryAfter'}
+      content:
+        application/json:
+          schema: {$ref: '#/components/schemas/ErrorEnvelope'}

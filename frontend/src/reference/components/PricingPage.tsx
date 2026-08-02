@@ -73,7 +73,7 @@ export const PricingPage: React.FC<PricingPageProps> = ({ currentLang, onNavigat
   ];
 
   return (
-    <div className="space-y-12 pb-16">
+    <div className="walk-pricing space-y-12 pb-16">
       {/* Header section */}
       <div className="text-center max-w-3xl mx-auto space-y-4">
         <span className="text-xs text-teal-650 bg-teal-50 border border-teal-100 px-3 py-1 rounded-full font-bold uppercase tracking-wider">

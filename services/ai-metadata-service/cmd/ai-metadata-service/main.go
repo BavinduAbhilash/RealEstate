@@ -8,23 +8,23 @@ import (
 	"github.com/cryptogate/realestate/packages/go-common/database"
 	"github.com/cryptogate/realestate/packages/go-common/events"
 	"github.com/cryptogate/realestate/packages/go-common/httpservice"
+	metadatadb "github.com/cryptogate/realestate/services/ai-metadata-service/internal/db/queries/metadata"
+	"github.com/cryptogate/realestate/services/ai-metadata-service/internal/logic/workers"
 	mockprovider "github.com/cryptogate/realestate/services/ai-metadata-service/internal/provider/mock"
-	"github.com/cryptogate/realestate/services/ai-metadata-service/internal/repository"
-	"github.com/cryptogate/realestate/services/ai-metadata-service/internal/worker"
 )
 
 func main() {
 	ctx := context.Background()
 	cfg := httpservice.ConfigFromEnv("ai-metadata-service", 8087, "AI_METADATA_DATABASE_URL")
 	if cfg.DatabaseURL != "" {
-		db, err := database.Open(ctx, database.Config{URL: cfg.DatabaseURL})
+		db, err := database.Open(ctx, database.ConfigFromEnv(cfg.DatabaseURL))
 		if err != nil {
 			log.Fatalf("open ai metadata database: %v", err)
 		}
 		defer db.Close()
-		aiWorker := worker.New(
+		aiWorker := workers.New(
 			events.NewPostgresTypedOutbox(db, []string{events.WalkingPointsGeneratedV1}),
-			repository.NewPostgresMetadataRepository(db, events.NewPostgresOutbox(db), mockprovider.Provider{}),
+			metadatadb.NewPostgresMetadataRepository(db, events.NewPostgresOutbox(db), mockprovider.Provider{}),
 		)
 		go aiWorker.Run(ctx)
 	}

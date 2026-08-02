@@ -8,23 +8,23 @@ import (
 	"github.com/cryptogate/realestate/packages/go-common/database"
 	"github.com/cryptogate/realestate/packages/go-common/events"
 	"github.com/cryptogate/realestate/packages/go-common/httpservice"
+	reconstructiondb "github.com/cryptogate/realestate/services/reconstruction-service/internal/db/queries/reconstruction"
+	"github.com/cryptogate/realestate/services/reconstruction-service/internal/logic/workers"
 	mockprovider "github.com/cryptogate/realestate/services/reconstruction-service/internal/provider/mock"
-	"github.com/cryptogate/realestate/services/reconstruction-service/internal/repository"
-	"github.com/cryptogate/realestate/services/reconstruction-service/internal/worker"
 )
 
 func main() {
 	ctx := context.Background()
 	cfg := httpservice.ConfigFromEnv("reconstruction-service", 8085, "RECONSTRUCTION_DATABASE_URL")
 	if cfg.DatabaseURL != "" {
-		db, err := database.Open(ctx, database.Config{URL: cfg.DatabaseURL})
+		db, err := database.Open(ctx, database.ConfigFromEnv(cfg.DatabaseURL))
 		if err != nil {
 			log.Fatalf("open reconstruction database: %v", err)
 		}
 		defer db.Close()
-		reconstructionWorker := worker.New(
+		reconstructionWorker := workers.New(
 			events.NewPostgresTypedOutbox(db, []string{events.PaymentSucceededV1}),
-			repository.NewPostgresReconstructionRepository(db, events.NewPostgresOutbox(db), mockprovider.Provider{}),
+			reconstructiondb.NewPostgresReconstructionRepository(db, events.NewPostgresOutbox(db), mockprovider.Provider{}),
 		)
 		go reconstructionWorker.Run(ctx)
 	}

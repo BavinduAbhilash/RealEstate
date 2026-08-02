@@ -8,21 +8,21 @@ import (
 	"github.com/cryptogate/realestate/packages/go-common/database"
 	"github.com/cryptogate/realestate/packages/go-common/events"
 	"github.com/cryptogate/realestate/packages/go-common/httpservice"
-	"github.com/cryptogate/realestate/services/verification-service/internal/httpapi"
-	"github.com/cryptogate/realestate/services/verification-service/internal/repository"
+	verificationapi "github.com/cryptogate/realestate/services/verification-service/internal/api"
+	verificationdb "github.com/cryptogate/realestate/services/verification-service/internal/db/queries/verification"
 )
 
 func main() {
 	ctx := context.Background()
 	cfg := httpservice.ConfigFromEnv("verification-service", 8091, "VERIFICATION_DATABASE_URL")
-	var api *httpapi.API
+	var api *verificationapi.API
 	if cfg.DatabaseURL != "" {
-		db, err := database.Open(ctx, database.Config{URL: cfg.DatabaseURL})
+		db, err := database.Open(ctx, database.ConfigFromEnv(cfg.DatabaseURL))
 		if err != nil {
 			log.Fatalf("open verification database: %v", err)
 		}
 		defer db.Close()
-		api = httpapi.New(repository.NewPostgresVerificationRepository(db, events.NewPostgresOutbox(db)))
+		api = verificationapi.New(verificationdb.NewPostgresVerificationRepository(db, events.NewPostgresOutbox(db)))
 	}
 	if err := httpservice.Run(ctx, cfg, func(mux *http.ServeMux) {
 		registerRoutes(mux, api)
@@ -31,7 +31,7 @@ func main() {
 	}
 }
 
-func registerRoutes(mux *http.ServeMux, api *httpapi.API) {
+func registerRoutes(mux *http.ServeMux, api *verificationapi.API) {
 	mux.HandleFunc("GET /v1/verification/health", func(w http.ResponseWriter, r *http.Request) {
 		httpservice.WriteJSON(w, http.StatusOK, map[string]string{"service": "verification-service", "status": "ok"})
 	})

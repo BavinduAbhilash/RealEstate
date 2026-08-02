@@ -1,12 +1,12 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
-  Compass,
+  ArrowRight,
+  Building2,
+  Globe2,
   Lock,
   Menu,
-  PlusCircle,
   ShieldCheck,
   Sparkles,
-  User,
   X
 } from 'lucide-react';
 import { mockLeads, mockListings, mockPayments, mockTourJobs } from '@reference/data/mockData';
@@ -17,12 +17,12 @@ import { DetailsPage } from '@reference/components/DetailsPage';
 import { TourViewerPage } from '@reference/components/TourViewerPage';
 import { OwnerDashboard } from '@reference/components/OwnerDashboard';
 import { PricingPage } from '@reference/components/PricingPage';
+import { WalkEstateLoader, WalkEstateLogo } from '../shared/WalkEstateBrand';
 import type {
   AppLanguage,
   Lead,
   LeadStatus,
   ListingStatus,
-  PaymentStatus,
   PlatformPayment,
   PropertyListing,
   TourJob,
@@ -38,25 +38,55 @@ export default function PublicApp() {
   const [payments, setPayments] = useState<PlatformPayment[]>(mockPayments);
   const [currentLang, setCurrentLang] = useState<AppLanguage>('en');
   const [activeRoute, setActiveRoute] = useState<PublicRoute>('home');
-  const [selectedPropertyId, setSelectedPropertyId] = useState<string>('prop-1');
-  const [selectedTourId, setSelectedTourId] = useState<string>('');
-  const [activePersona, setActivePersona] = useState<'buyer' | 'owner'>('buyer');
+  const [selectedPropertyId, setSelectedPropertyId] = useState('prop-1');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [isBooting, setIsBooting] = useState(true);
+
+  const adminPanelUrl = import.meta.env.VITE_ADMIN_PANEL_URL || 'http://127.0.0.1:3002';
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => setIsBooting(false), 1050);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  useEffect(() => {
+    if (activeRoute !== 'tour') {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }, [activeRoute]);
+
+  const navigate = (route: PublicRoute) => {
+    setActiveRoute(route);
+    setMobileMenuOpen(false);
+  };
+
+  const openProperty = (id: string) => {
+    setSelectedPropertyId(id);
+    navigate('details');
+  };
+
+  const openTour = (tourId: string) => {
+    const tourProperty = listings.find(listing => listing.walkTourUrl === tourId);
+    if (tourProperty) {
+      setSelectedPropertyId(tourProperty.id);
+    }
+    navigate('tour');
+  };
 
   const handleAddListing = (newListing: PropertyListing) => {
-    setListings(prev => [newListing, ...prev]);
+    setListings(previous => [newListing, ...previous]);
   };
 
   const handleUpdateListingStatus = (id: string, status: ListingStatus) => {
-    setListings(prev => prev.map(l => (l.id === id ? { ...l, status } : l)));
+    setListings(previous => previous.map(listing => (listing.id === id ? { ...listing, status } : listing)));
   };
 
   const handleAddTourJob = (newJob: TourJob) => {
-    setTourJobs(prev => [newJob, ...prev]);
+    setTourJobs(previous => [newJob, ...previous]);
   };
 
   const handleUpdateTourJob = (id: string, status: TourJobStatus, progress: number, error?: string) => {
-    setTourJobs(prev => prev.map(job => {
+    setTourJobs(previous => previous.map(job => {
       if (job.id !== id) {
         return job;
       }
@@ -67,16 +97,11 @@ export default function PublicApp() {
       }
 
       if (status === 'Published') {
-        setListings(lstImg => lstImg.map(lst => {
-          if (lst.id === job.propertyId) {
-            return {
-              ...lst,
-              walkTourEnabled: true,
-              walkTourUrl: `${job.propertyId}-tour`
-            };
-          }
-          return lst;
-        }));
+        setListings(current => current.map(listing => (
+          listing.id === job.propertyId
+            ? { ...listing, walkTourEnabled: true, walkTourUrl: `${job.propertyId}-tour` }
+            : listing
+        )));
       }
 
       return updated;
@@ -89,7 +114,7 @@ export default function PublicApp() {
       buyerName: leadData.buyerName || 'Anonymous',
       buyerPhone: leadData.buyerPhone || '077 000 0000',
       buyerEmail: leadData.buyerEmail || 'visitor@gmail.com',
-      message: leadData.message || 'Intersted in property.',
+      message: leadData.message || 'Interested in this property.',
       propertyId: leadData.propertyId || 'prop-1',
       propertyTitle: leadData.propertyTitle || 'Listing',
       status: 'New',
@@ -98,314 +123,214 @@ export default function PublicApp() {
       date: new Date().toISOString().substring(0, 16).replace('T', ' '),
       notes: ''
     };
-    setLeads(prev => [newLead, ...prev]);
+    setLeads(previous => [newLead, ...previous]);
   };
 
   const handleUpdateLeadStatus = (leadId: string, status: LeadStatus) => {
-    setLeads(prev => prev.map(l => (l.id === leadId ? { ...l, status } : l)));
+    setLeads(previous => previous.map(lead => (lead.id === leadId ? { ...lead, status } : lead)));
   };
 
   const handleSaveLeadNotes = (leadId: string, notes: string) => {
-    setLeads(prev => prev.map(l => (l.id === leadId ? { ...l, notes } : l)));
+    setLeads(previous => previous.map(lead => (lead.id === leadId ? { ...lead, notes } : lead)));
   };
 
   const handleAddPayment = (newPayment: PlatformPayment) => {
-    setPayments(prev => [newPayment, ...prev]);
+    setPayments(previous => [newPayment, ...previous]);
   };
 
-  const selectedProperty = listings.find(l => l.id === selectedPropertyId) || listings[0];
-  const adminPanelUrl = import.meta.env.VITE_ADMIN_PANEL_URL || 'http://127.0.0.1:3002';
+  const selectedProperty = listings.find(listing => listing.id === selectedPropertyId) || listings[0];
+
+  if (isBooting) {
+    return <WalkEstateLoader />;
+  }
+
+  const navigation = [
+    { label: 'Discover', route: 'home' as const },
+    { label: 'Find a home', route: 'search' as const },
+    { label: 'AI tours', route: 'pricing' as const, isNew: true },
+    { label: 'Sell direct', route: 'owner_dashboard' as const }
+  ];
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col font-sans text-gray-800 antialiased selection:bg-teal-500 selection:text-white overflow-x-hidden">
-      <div className="bg-neutral-900 border-b border-neutral-800 text-xs px-4 py-2.5 flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-between gap-3 sm:gap-4 text-white font-sans">
-        <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-emerald-505 animate-pulse"></span>
-          <p className="font-semibold text-gray-300">
-            <strong>Prototype Guide:</strong> Switch role views immediately to check custom features
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 min-w-0">
-          <div className="flex max-w-full overflow-x-auto bg-neutral-800 p-0.5 rounded-lg border border-neutral-700">
-            <button
-              onClick={() => {
-                setActivePersona('buyer');
-                setActiveRoute('home');
-              }}
-              className={`px-3 py-1 rounded text-[11px] font-bold flex shrink-0 items-center gap-1 transition-colors capitalize ${
-                activePersona === 'buyer' ? 'bg-teal-600 text-white shadow-xs' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <User className="h-3 w-3" /> Property Buyer View
-            </button>
-            <button
-              onClick={() => {
-                setActivePersona('owner');
-                setActiveRoute('owner_dashboard');
-              }}
-              className={`px-3 py-1 rounded text-[11px] font-bold flex shrink-0 items-center gap-1 transition-colors capitalize ${
-                activePersona === 'owner' ? 'bg-teal-600 text-white shadow-xs' : 'text-gray-400 hover:text-white'
-              }`}
-            >
-              <PlusCircle className="h-3 w-3" /> Owner Dashboard
-            </button>
-            <button
-              onClick={() => {
-                window.location.href = adminPanelUrl;
-              }}
-              className="px-3 py-1 rounded text-[11px] font-bold flex shrink-0 items-center gap-1 transition-colors capitalize text-gray-400 hover:text-white"
-            >
-              <Lock className="h-3 w-3" /> Admin Panel
-            </button>
-          </div>
-
-          <LanguageSwitcher currentLang={currentLang} onChangeLang={setCurrentLang} />
-        </div>
-      </div>
-
+    <div className="walkestate-shell flex min-h-screen flex-col overflow-x-hidden antialiased">
       {activeRoute !== 'tour' && (
-        <header className="sticky top-0 z-45 bg-white border-b border-slate-200 transition-all min-h-16 px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-4 sm:gap-6 min-w-0">
-            <div
-              onClick={() => {
-                setActiveRoute('home');
-                setActivePersona('buyer');
-              }}
-              className="flex items-center gap-2 cursor-pointer group"
-            >
-              <div className="w-8 h-8 bg-teal-600 rounded flex items-center justify-center group-hover:scale-105 transition-transform duration-300">
-                <span className="text-white font-bold text-xl leading-none">W</span>
-              </div>
-              <h1 className="text-lg font-extrabold tracking-tight text-slate-900 whitespace-nowrap">
-                WalkEstate <span className="text-teal-600">SL</span>
-              </h1>
+        <>
+          <div className="we-utility">
+            <div className="we-utility-copy">
+              <span className="we-live-dot" aria-hidden="true" />
+              <span><strong>Sri Lanka&apos;s direct-owner property network</strong> · No broker commissions</span>
             </div>
+            <div className="we-utility-actions">
+              <button className="we-utility-link" onClick={() => navigate('owner_dashboard')}>
+                <Building2 size={13} /> Owner workspace
+              </button>
+              <a className="we-utility-link" href={adminPanelUrl}>
+                <Lock size={12} /> Management
+              </a>
+              <div className="we-language-wrap" aria-label="Choose language">
+                <LanguageSwitcher currentLang={currentLang} onChangeLang={setCurrentLang} />
+              </div>
+            </div>
+          </div>
 
-            <nav className="hidden lg:flex items-center gap-5 text-xs font-semibold text-slate-600">
-              <button
-                onClick={() => {
-                  setActiveRoute('home');
-                  setActivePersona('buyer');
-                }}
-                className={`hover:text-teal-600 cursor-pointer transition-colors ${activeRoute === 'home' ? 'text-teal-600' : ''}`}
-              >
-                Buy
+          <header className="we-header">
+            <div className="we-header-inner">
+              <button className="we-logo-button" onClick={() => navigate('home')} aria-label="WalkEstate home">
+                <WalkEstateLogo />
               </button>
 
-              <button
-                onClick={() => {
-                  setActiveRoute('search');
-                  setActivePersona('buyer');
-                }}
-                className={`hover:text-teal-600 cursor-pointer transition-colors ${activeRoute === 'search' ? 'text-teal-600' : ''}`}
-              >
-                Rent & Land
-              </button>
+              <nav className="we-desktop-nav" aria-label="Main navigation">
+                {navigation.map(item => {
+                  const isActive = item.route === activeRoute || (item.route === 'search' && activeRoute === 'details');
+                  return (
+                    <button
+                      key={item.route}
+                      className={`we-nav-button ${isActive ? 'is-active' : ''}`}
+                      onClick={() => navigate(item.route)}
+                      aria-current={isActive ? 'page' : undefined}
+                    >
+                      {item.label}
+                      {item.isNew && <span className="we-new-badge">NEW</span>}
+                    </button>
+                  );
+                })}
+              </nav>
 
-              <button
-                onClick={() => {
-                  setActiveRoute('pricing');
-                  setActivePersona('buyer');
-                }}
-                className={`hover:text-teal-600 cursor-pointer transition-colors ${activeRoute === 'pricing' ? 'text-teal-605 flex items-center gap-1 font-bold' : ''}`}
-              >
-                AI Tours <span className="bg-teal-100 text-teal-700 text-[9px] px-1.5 py-0.5 rounded font-bold">NEW</span>
-              </button>
+              <div className="we-header-actions">
+                <span className="we-trust-chip"><ShieldCheck /> Identity & deed checks</span>
+                <button className="we-primary-button we-header-cta" onClick={() => navigate('owner_dashboard')}>
+                  List your property <ArrowRight size={14} />
+                </button>
+                <button
+                  className="we-menu-button"
+                  onClick={() => setMobileMenuOpen(previous => !previous)}
+                  aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+                  aria-expanded={mobileMenuOpen}
+                  aria-controls="mobile-navigation"
+                >
+                  {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}
+                </button>
+              </div>
+            </div>
+          </header>
 
-              <button
-                onClick={() => {
-                  setActiveRoute('owner_dashboard');
-                  setActivePersona('owner');
-                }}
-                className={`hover:text-teal-600 cursor-pointer transition-colors ${activeRoute === 'owner_dashboard' ? 'text-teal-600' : ''}`}
-              >
-                Owner Dashboard
-              </button>
-
-              <button
-                onClick={() => {
-                  window.location.href = adminPanelUrl;
-                }}
-                className="hover:text-teal-600 cursor-pointer transition-colors text-slate-400 flex items-center gap-1"
-              >
-                <Lock className="h-3 w-3" /> Management
-              </button>
+          {mobileMenuOpen && (
+            <nav id="mobile-navigation" className="we-mobile-nav" aria-label="Mobile navigation">
+              {navigation.map(item => {
+                const isActive = item.route === activeRoute || (item.route === 'search' && activeRoute === 'details');
+                return (
+                  <button key={item.route} className={isActive ? 'is-active' : ''} onClick={() => navigate(item.route)}>
+                    <span>{item.label}</span><ArrowRight size={14} />
+                  </button>
+                );
+              })}
+              <a href={adminPanelUrl}><span>Management console</span><Lock size={14} /></a>
             </nav>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-4 shrink-0">
-            <span className="hidden xl:inline-flex items-center gap-1 text-[11px] text-slate-500 font-medium">
-              <ShieldCheck className="h-4 w-4 text-teal-600" /> Broker-Free Verified
-            </span>
-
-            <button
-              onClick={() => {
-                setActivePersona('owner');
-                setActiveRoute('owner_dashboard');
-              }}
-              className="mobile-list-property px-3 sm:px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded font-bold text-xs shadow-lg shadow-slate-200 transition-all cursor-pointer"
-            >
-              List Property
-            </button>
-
-            <button
-              onClick={() => setMobileMenuOpen(prev => !prev)}
-              className="lg:hidden border border-slate-200 p-1 rounded hover:bg-slate-50 text-slate-600"
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-          </div>
-        </header>
+          )}
+        </>
       )}
 
-      {mobileMenuOpen && activeRoute !== 'tour' && (
-        <div className="md:hidden bg-white border-b border-gray-200 px-6 py-4 flex flex-col gap-3 font-semibold text-xs text-gray-700 z-40 relative">
-          <button onClick={() => { setActiveRoute('home'); setMobileMenuOpen(false); }} className="text-left py-1 hover:text-teal-600">Home</button>
-          <button onClick={() => { setActiveRoute('search'); setMobileMenuOpen(false); }} className="text-left py-1 hover:text-teal-600">Buy Properties</button>
-          <button onClick={() => { setActiveRoute('pricing'); setMobileMenuOpen(false); }} className="text-left py-1 hover:text-teal-600">AI Tours & Pricing</button>
-          <button onClick={() => { setActiveRoute('owner_dashboard'); setActivePersona('owner'); setMobileMenuOpen(false); }} className="text-left py-1 hover:text-teal-600">My Owner Workspace</button>
-          <a href={adminPanelUrl} className="text-left py-1 text-gray-400">Admin Login</a>
+      <main className={activeRoute === 'tour' ? 'fixed inset-0 z-[100]' : activeRoute === 'home' ? 'flex-1' : 'we-page-wrap flex-1'}>
+        <div key={activeRoute} className={activeRoute === 'tour' ? 'h-full' : 'we-page-enter'}>
+          {activeRoute === 'home' && (
+            <LandingPage
+              currentLang={currentLang}
+              featuredListings={listings}
+              onNavigateToSearch={() => navigate('search')}
+              onNavigateToDetails={openProperty}
+              onNavigateToListProperty={() => navigate('owner_dashboard')}
+              onNavigateToPricing={() => navigate('pricing')}
+              onNavigateToTour={openTour}
+            />
+          )}
+
+          {activeRoute === 'search' && (
+            <SearchPage
+              currentLang={currentLang}
+              listings={listings}
+              onNavigateToDetails={openProperty}
+              onNavigateToTour={openTour}
+            />
+          )}
+
+          {activeRoute === 'details' && (
+            <DetailsPage
+              currentLang={currentLang}
+              property={selectedProperty}
+              allProperties={listings}
+              onNavigateBack={() => navigate('search')}
+              onNavigateToTour={openTour}
+              onNavigateToDetails={openProperty}
+              onSubmitContactForm={handleAddLead}
+            />
+          )}
+
+          {activeRoute === 'tour' && (
+            <TourViewerPage
+              currentLang={currentLang}
+              property={selectedProperty}
+              onExitTour={() => navigate('details')}
+            />
+          )}
+
+          {activeRoute === 'pricing' && (
+            <PricingPage currentLang={currentLang} onNavigateToCreateListing={() => navigate('owner_dashboard')} />
+          )}
+
+          {activeRoute === 'owner_dashboard' && (
+            <OwnerDashboard
+              ownerId="owner-101"
+              listings={listings}
+              tourJobs={tourJobs}
+              leads={leads}
+              payments={payments}
+              onAddListing={handleAddListing}
+              onUpdateListingStatus={handleUpdateListingStatus}
+              onAddTourJob={handleAddTourJob}
+              onUpdateTourJob={handleUpdateTourJob}
+              onUpdateLeadStatus={handleUpdateLeadStatus}
+              onSaveLeadNotes={handleSaveLeadNotes}
+              onAddPayment={handleAddPayment}
+              currentLang={currentLang}
+            />
+          )}
         </div>
-      )}
-
-      <main className={`flex-1 ${activeRoute === 'tour' ? '' : 'max-w-6xl mx-auto px-4 sm:px-6 py-8 w-full'}`}>
-        {activeRoute === 'home' && (
-          <LandingPage
-            currentLang={currentLang}
-            featuredListings={listings}
-            onNavigateToSearch={() => setActiveRoute('search')}
-            onNavigateToDetails={(id) => {
-              setSelectedPropertyId(id);
-              setActiveRoute('details');
-            }}
-            onNavigateToListProperty={() => {
-              setActivePersona('owner');
-              setActiveRoute('owner_dashboard');
-            }}
-            onNavigateToPricing={() => setActiveRoute('pricing')}
-            onNavigateToTour={(tourId) => {
-              setSelectedTourId(tourId);
-              setActiveRoute('tour');
-            }}
-          />
-        )}
-
-        {activeRoute === 'search' && (
-          <SearchPage
-            currentLang={currentLang}
-            listings={listings}
-            onNavigateToDetails={(id) => {
-              setSelectedPropertyId(id);
-              setActiveRoute('details');
-            }}
-            onNavigateToTour={(tourId) => {
-              setSelectedTourId(tourId);
-              setActiveRoute('tour');
-            }}
-          />
-        )}
-
-        {activeRoute === 'details' && (
-          <DetailsPage
-            currentLang={currentLang}
-            property={selectedProperty}
-            allProperties={listings}
-            onNavigateBack={() => setActiveRoute('search')}
-            onNavigateToTour={(tourId) => {
-              setSelectedTourId(tourId);
-              setActiveRoute('tour');
-            }}
-            onNavigateToDetails={(id) => {
-              setSelectedPropertyId(id);
-              setActiveRoute('details');
-            }}
-            onSubmitContactForm={handleAddLead}
-          />
-        )}
-
-        {activeRoute === 'tour' && (
-          <TourViewerPage
-            currentLang={currentLang}
-            property={selectedProperty}
-            onExitTour={() => {
-              setActiveRoute('details');
-            }}
-          />
-        )}
-
-        {activeRoute === 'pricing' && (
-          <PricingPage
-            currentLang={currentLang}
-            onNavigateToCreateListing={() => {
-              setActivePersona('owner');
-              setActiveRoute('owner_dashboard');
-            }}
-          />
-        )}
-
-        {activeRoute === 'owner_dashboard' && (
-          <OwnerDashboard
-            ownerId="owner-101"
-            listings={listings}
-            tourJobs={tourJobs}
-            leads={leads}
-            payments={payments}
-            onAddListing={handleAddListing}
-            onUpdateListingStatus={handleUpdateListingStatus}
-            onAddTourJob={handleAddTourJob}
-            onUpdateTourJob={handleUpdateTourJob}
-            onUpdateLeadStatus={handleUpdateLeadStatus}
-            onSaveLeadNotes={handleSaveLeadNotes}
-            onAddPayment={handleAddPayment}
-            currentLang={currentLang}
-          />
-        )}
       </main>
 
       {activeRoute !== 'tour' && (
-        <footer className="bg-white border-t border-gray-150 py-12 px-6 text-xs text-gray-500 mt-auto">
-          <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-4 gap-8">
-            <div className="space-y-3">
-              <div className="flex items-center gap-1 font-display font-bold text-gray-950 text-sm">
-                <Compass className="h-4.5 w-4.5 text-teal-600" /> WalkEstate Sri Lanka
-              </div>
-              <p className="leading-relaxed">
-                Transforming property transactions with trustworthy direct-owner verified listings and immersive walkable AI depth room plans.
+        <footer className="we-footer">
+          <div className="we-footer-main">
+            <div className="we-footer-brand">
+              <WalkEstateLogo inverse />
+              <p>
+                A calmer, clearer way to discover Sri Lankan property. Explore immersive homes, understand every trust signal, and speak directly with verified owners.
               </p>
-              <div className="text-[10px] text-gray-400">
-                © {new Date().getFullYear()} WalkEstate Inc. All rights reserved.
+              <div className="we-footer-trust">
+                <span>Direct owner contact</span><span>AI walkable tours</span><span>Transparent flat fees</span>
               </div>
             </div>
-
-            <div className="space-y-2">
-              <h4 className="font-bold text-gray-900">Sri Lankan Suburbs</h4>
-              <ul className="space-y-1 text-gray-450">
-                <li>Colombo 03 / Colombo 07</li>
-                <li>Malabe (Thalahena / Kaduwela Access)</li>
-                <li>Kottawa Highway Zone</li>
-                <li>Maharagama Lake Residencies</li>
+            <div>
+              <h3>Explore WalkEstate</h3>
+              <ul>
+                <li><button onClick={() => navigate('search')}>Homes for sale</button></li>
+                <li><button onClick={() => navigate('search')}>Rentals & land</button></li>
+                <li><button onClick={() => navigate('pricing')}>AI tour packages</button></li>
+                <li><button onClick={() => navigate('owner_dashboard')}>List a property</button></li>
               </ul>
             </div>
-
-            <div className="space-y-2">
-              <h4 className="font-bold text-gray-900">Core Services</h4>
-              <ul className="space-y-1 text-gray-450 col-span-2">
-                <li>3D Architectural depth scan</li>
-                <li>Checked Owner legal deed verification</li>
-                <li>Direct WhatsApp lead routing</li>
-                <li>Lawyer Title Certification</li>
+            <div>
+              <h3>Built for confidence</h3>
+              <ul>
+                <li><button onClick={() => navigate('home')}>How it works</button></li>
+                <li><button onClick={() => navigate('home')}>Verification standards</button></li>
+                <li><button onClick={() => navigate('pricing')}>Simple pricing</button></li>
+                <li><a className="inline-flex items-center gap-1 text-white/60 hover:text-white" href="mailto:hello@walkestate.lk"><Globe2 size={13} /> hello@walkestate.lk</a></li>
               </ul>
             </div>
-
-            <div className="space-y-3 bg-teal-50/50 p-4 rounded-2xl border border-teal-100 h-fit text-teal-950">
-              <h4 className="font-bold text-teal-850 flex items-center gap-1">
-                <Sparkles className="h-4 w-4" /> Commission Saving
-              </h4>
-              <p className="leading-relaxed">
-                By bypassing traditional 35 brokers on typical Rs. 4 Crore homes, you preserve over <strong>Rs. 1,200,000 LKR</strong> of your private family wealth.
-              </p>
-            </div>
+          </div>
+          <div className="we-footer-bottom">
+            <span>© {new Date().getFullYear()} WalkEstate. Property, made walkable.</span>
+            <span className="inline-flex items-center gap-1"><Sparkles size={12} /> Designed in Sri Lanka for buyers everywhere.</span>
           </div>
         </footer>
       )}

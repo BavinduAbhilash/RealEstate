@@ -7,21 +7,21 @@ import (
 
 	"github.com/cryptogate/realestate/packages/go-common/database"
 	"github.com/cryptogate/realestate/packages/go-common/httpservice"
-	"github.com/cryptogate/realestate/services/user-service/internal/httpapi"
-	"github.com/cryptogate/realestate/services/user-service/internal/repository"
+	userapi "github.com/cryptogate/realestate/services/user-service/internal/api"
+	userdb "github.com/cryptogate/realestate/services/user-service/internal/db/queries/users"
 )
 
 func main() {
 	ctx := context.Background()
 	cfg := httpservice.ConfigFromEnv("user-service", 8081, "USER_DATABASE_URL")
-	var api *httpapi.API
+	var api *userapi.API
 	if cfg.DatabaseURL != "" {
-		db, err := database.Open(ctx, database.Config{URL: cfg.DatabaseURL})
+		db, err := database.Open(ctx, database.ConfigFromEnv(cfg.DatabaseURL))
 		if err != nil {
 			log.Fatalf("open user database: %v", err)
 		}
 		defer db.Close()
-		api = httpapi.New(repository.NewPostgresUserRepository(db))
+		api = userapi.New(userdb.NewPostgresUserRepository(db))
 	}
 	if err := httpservice.Run(ctx, cfg, func(mux *http.ServeMux) {
 		registerRoutes(mux, api)
@@ -30,7 +30,7 @@ func main() {
 	}
 }
 
-func registerRoutes(mux *http.ServeMux, api *httpapi.API) {
+func registerRoutes(mux *http.ServeMux, api *userapi.API) {
 	mux.HandleFunc("GET /v1/users/health", func(w http.ResponseWriter, r *http.Request) {
 		httpservice.WriteJSON(w, http.StatusOK, map[string]string{"service": "user-service", "status": "ok"})
 	})

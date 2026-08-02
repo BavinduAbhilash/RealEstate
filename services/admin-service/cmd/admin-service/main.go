@@ -8,21 +8,21 @@ import (
 	"github.com/cryptogate/realestate/packages/go-common/database"
 	"github.com/cryptogate/realestate/packages/go-common/events"
 	"github.com/cryptogate/realestate/packages/go-common/httpservice"
-	"github.com/cryptogate/realestate/services/admin-service/internal/httpapi"
-	"github.com/cryptogate/realestate/services/admin-service/internal/repository"
+	adminapi "github.com/cryptogate/realestate/services/admin-service/internal/api"
+	admindb "github.com/cryptogate/realestate/services/admin-service/internal/db/queries/admin"
 )
 
 func main() {
 	ctx := context.Background()
 	cfg := httpservice.ConfigFromEnv("admin-service", 8093, "ADMIN_DATABASE_URL")
-	var api *httpapi.API
+	var api *adminapi.API
 	if cfg.DatabaseURL != "" {
-		db, err := database.Open(ctx, database.Config{URL: cfg.DatabaseURL})
+		db, err := database.Open(ctx, database.ConfigFromEnv(cfg.DatabaseURL))
 		if err != nil {
 			log.Fatalf("open admin database: %v", err)
 		}
 		defer db.Close()
-		api = httpapi.New(repository.NewPostgresAdminRepository(db, events.NewPostgresOutbox(db)))
+		api = adminapi.New(admindb.NewPostgresAdminRepository(db, events.NewPostgresOutbox(db)))
 	}
 	if err := httpservice.Run(ctx, cfg, func(mux *http.ServeMux) {
 		registerRoutes(mux, api)
@@ -31,7 +31,7 @@ func main() {
 	}
 }
 
-func registerRoutes(mux *http.ServeMux, api *httpapi.API) {
+func registerRoutes(mux *http.ServeMux, api *adminapi.API) {
 	mux.HandleFunc("GET /v1/admin/health", func(w http.ResponseWriter, r *http.Request) {
 		httpservice.WriteJSON(w, http.StatusOK, map[string]string{"service": "admin-service", "status": "ok"})
 	})

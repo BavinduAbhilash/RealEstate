@@ -88,3 +88,48 @@ func TestRootMigrationContainsBackendGoalSchemasTablesAndIndexes(t *testing.T) {
 		}
 	}
 }
+
+func TestIncrementalMigrationsContainGatewayReliabilityAndTrafficIndexes(t *testing.T) {
+	paths := []string{
+		"../../../migrations/000002_api_gateway_core.up.sql",
+		"../../../migrations/000003_api_reliability.up.sql",
+		"../../../migrations/000004_high_traffic_indexes.up.sql",
+	}
+	var combined strings.Builder
+	for _, path := range paths {
+		raw, err := os.ReadFile(path)
+		if err != nil {
+			t.Fatalf("read migration %s: %v", path, err)
+		}
+		combined.Write(raw)
+		combined.WriteByte('\n')
+	}
+	sql := strings.ToLower(combined.String())
+	required := []string{
+		"api_gateway.rate_limit_policies",
+		"api_gateway.request_logs",
+		"api_gateway.idempotency_keys",
+		"api_gateway.replay_protection",
+		"api_gateway.trusted_service_clients",
+		"api_gateway.service_auth_audit",
+		"notification.inbox_events",
+		"brin_api_gateway_request_logs_created",
+		"idx_listing_published_feed",
+		"idx_tour_jobs_worker_claim",
+		"idx_payment_orders_pending",
+		"idx_leads_owner_status_created",
+		"brin_analytics_events_created",
+		"idx_notification_event_outbox_claim",
+	}
+	for _, needle := range required {
+		if !strings.Contains(sql, needle) {
+			t.Fatalf("incremental migrations missing %q", needle)
+		}
+	}
+
+	for _, forbidden := range []string{"raw_ip", "request_body", "response_body_raw", "bearer_token", "private_key"} {
+		if strings.Contains(sql, forbidden) {
+			t.Fatalf("gateway persistence contains forbidden sensitive field %q", forbidden)
+		}
+	}
+}

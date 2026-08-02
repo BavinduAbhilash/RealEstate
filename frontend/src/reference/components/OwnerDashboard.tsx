@@ -220,7 +220,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6">
+    <div className="walk-owner flex flex-col lg:flex-row gap-6">
       {/* LEFT DASH NAV RAIL */}
       <aside className="lg:w-60 shrink-0 bg-white border border-gray-100 rounded-2xl p-4 shadow-2xs space-y-2 flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible">
         <button

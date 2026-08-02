@@ -1,13 +1,18 @@
+param(
+    [string]$DatabaseURL = $env:ROOT_DATABASE_URL,
+    [int]$Steps = 0
+)
+
 $ErrorActionPreference = "Stop"
 
-$composeFile = "infra/docker-compose.yml"
-$migration = "migrations/000001_init.up.sql"
-
-if (-not (Test-Path -LiteralPath $migration)) {
-    throw "Migration not found: $migration"
+if ([string]::IsNullOrWhiteSpace($DatabaseURL)) {
+    $DatabaseURL = "postgres://realestate:realestate@localhost:5432/postgres?sslmode=disable"
 }
 
-Get-Content -Raw -LiteralPath $migration |
-    docker compose -f $composeFile exec -T postgres psql -v ON_ERROR_STOP=1 -U realestate -d postgres
+go run ./cmd/migrate `
+    -command up `
+    -dir migrations `
+    -database-url $DatabaseURL `
+    -steps $Steps
 
-Write-Host "Root schema migration applied."
+Write-Host "Root migrations applied."

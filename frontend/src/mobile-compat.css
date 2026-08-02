@@ -1,73 +1,65 @@
 html,
 body,
 #root {
+  width: 100%;
   max-width: 100%;
   overflow-x: hidden;
 }
 
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
 @media (max-width: 640px) {
-  #root > div > div:first-child {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-  }
-
-  #root > div > div:first-child button {
-    padding-left: 0.5rem;
-    padding-right: 0.5rem;
-    font-size: 10px;
-  }
-
-  #root * {
-    min-width: 0;
-  }
-
-  #root section,
-  #root main,
-  #root header,
-  #root footer,
-  #root .max-w-6xl,
-  #root .max-w-5xl,
-  #root .max-w-4xl,
-  #root .max-w-3xl,
-  #root .max-w-2xl {
-    max-width: 100%;
-  }
-
   #root h1,
   #root h2,
   #root h3,
   #root p,
-  #root span,
-  #root strong,
-  #root button {
-    overflow-wrap: anywhere;
-    white-space: normal;
-    word-break: break-word;
-  }
-
-  #root main h1 {
-    max-width: 100%;
-    font-size: clamp(1.45rem, 6vw, 1.875rem) !important;
-    line-height: 1.15 !important;
-    text-wrap: balance;
-    white-space: normal !important;
-  }
-
-  #root main .flex {
-    flex-wrap: wrap;
-  }
-
-  #root input[type='range'] {
-    max-width: 100%;
-  }
-
-  #root .font-mono {
+  #root button,
+  #root label {
     overflow-wrap: anywhere;
   }
-}
 
-@media (max-width: 430px) {
-  #root .mobile-list-property {
+  #root .walk-search > div:nth-child(2) {
+    gap: 1rem;
+  }
+
+  #root .walk-search main,
+  #root .walk-details > div,
+  #root .walk-owner > div {
+    min-width: 0;
+  }
+
+  #root .walk-search aside {
+    width: 100%;
+  }
+
+  #root .walk-owner > aside {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding: 0.5rem;
+    scrollbar-width: none;
+  }
+
+  #root .walk-owner > aside::-webkit-scrollbar {
     display: none;
+  }
+
+  #root .walk-owner > aside button {
+    width: auto !important;
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
 }

@@ -1,61 +1,51 @@
 html,
 body,
 #root {
+  width: 100%;
   max-width: 100%;
   overflow-x: hidden;
 }
 
-@media (max-width: 640px) {
-  #root * {
+img,
+video,
+svg {
+  max-width: 100%;
+}
+
+@media (max-width: 1023px) {
+  #root .walk-admin-dashboard > aside {
+    display: flex;
+    width: 100%;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    gap: 0.35rem;
+    overflow-x: auto;
+    padding: 0.5rem;
+    scrollbar-width: none;
+  }
+
+  #root .walk-admin-dashboard > aside::-webkit-scrollbar {
+    display: none;
+  }
+
+  #root .walk-admin-dashboard > aside button {
+    width: auto !important;
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  #root .walk-admin-dashboard > div {
     min-width: 0;
   }
+}
 
-  #root section,
-  #root main,
-  #root header,
-  #root footer,
-  #root .max-w-6xl,
-  #root .max-w-5xl,
-  #root .max-w-4xl,
-  #root .max-w-3xl,
-  #root .max-w-2xl {
-    max-width: 100%;
-  }
-
+@media (max-width: 640px) {
   #root h1,
   #root h2,
   #root h3,
   #root p,
-  #root span,
-  #root strong,
-  #root button {
+  #root button,
+  #root label {
     overflow-wrap: anywhere;
-  }
-
-  #root input[type='range'] {
-    max-width: 100%;
-  }
-
-  #root .font-mono {
-    overflow-wrap: anywhere;
-  }
-
-  #root aside {
-    display: flex;
-    flex-wrap: nowrap !important;
-    overflow-x: auto;
-    align-items: stretch;
-  }
-
-  #root aside button {
-    width: auto !important;
-    flex: 0 0 auto;
-    white-space: nowrap !important;
-  }
-
-  #root aside button span {
-    white-space: nowrap !important;
-    overflow-wrap: normal;
-    word-break: normal;
   }
 }

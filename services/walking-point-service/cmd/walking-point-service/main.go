@@ -8,32 +8,33 @@ import (
 	"github.com/cryptogate/realestate/packages/go-common/database"
 	"github.com/cryptogate/realestate/packages/go-common/events"
 	"github.com/cryptogate/realestate/packages/go-common/httpservice"
-	"github.com/cryptogate/realestate/services/walking-point-service/internal/httpapi"
-	"github.com/cryptogate/realestate/services/walking-point-service/internal/repository"
-	"github.com/cryptogate/realestate/services/walking-point-service/internal/worker"
+	walkingapi "github.com/cryptogate/realestate/services/walking-point-service/internal/api"
+	walkingdb "github.com/cryptogate/realestate/services/walking-point-service/internal/db/queries/tourgraph"
+	"github.com/cryptogate/realestate/services/walking-point-service/internal/logic/workers"
 )
 
 func main() {
 	ctx := context.Background()
 	cfg := httpservice.ConfigFromEnv("walking-point-service", 8086, "WALKING_POINT_DATABASE_URL")
-	var walkingRepo *repository.PostgresWalkingRepository
+	var app *walkingapi.API
 	if cfg.DatabaseURL != "" {
-		db, err := database.Open(ctx, database.Config{URL: cfg.DatabaseURL})
+		db, err := database.Open(ctx, database.ConfigFromEnv(cfg.DatabaseURL))
 		if err != nil {
 			log.Fatalf("open walking-point database: %v", err)
 		}
 		defer db.Close()
-		walkingRepo = repository.NewPostgresWalkingRepository(db, events.NewPostgresOutbox(db))
-		walkingWorker := worker.New(
+		walkingStore := walkingdb.NewPostgresWalkingRepository(db, events.NewPostgresOutbox(db))
+		app = walkingapi.New(walkingStore)
+		walkingWorker := workers.New(
 			events.NewPostgresTypedOutbox(db, []string{events.ReconstructionCompletedV1}),
-			walkingRepo,
+			walkingStore,
 		)
 		go walkingWorker.Run(ctx)
 	}
 	if err := httpservice.Run(ctx, cfg, func(mux *http.ServeMux) {
 		registerRoutes(mux)
-		if walkingRepo != nil {
-			httpapi.New(walkingRepo).RegisterRoutes(mux)
+		if app != nil {
+			app.RegisterRoutes(mux)
 		}
 	}); err != nil {
 		log.Fatal(err)

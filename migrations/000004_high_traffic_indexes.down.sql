@@ -1,0 +1,16 @@
+DROP INDEX IF EXISTS notification.idx_notification_delivery_claim;
+DROP INDEX IF EXISTS admin.idx_admin_audit_entity_created;
+DROP INDEX IF EXISTS admin.brin_admin_audit_logs_created;
+DROP INDEX IF EXISTS analytics.idx_analytics_events_property_type_created;
+DROP INDEX IF EXISTS analytics.brin_analytics_events_created;
+DROP INDEX IF EXISTS lead.idx_leads_property_created;
+DROP INDEX IF EXISTS lead.idx_leads_owner_status_created;
+DROP INDEX IF EXISTS payment.idx_payment_transactions_order_created;
+DROP INDEX IF EXISTS payment.idx_payment_orders_pending;
+DROP INDEX IF EXISTS payment.idx_payment_orders_user_created;
+DROP INDEX IF EXISTS tour.idx_tours_public_slug;
+DROP INDEX IF EXISTS tour.idx_tour_jobs_owner_status;
+DROP INDEX IF EXISTS tour.idx_tour_jobs_worker_claim;
+DROP INDEX IF EXISTS listing.idx_listing_public_location_lookup;
+DROP INDEX IF EXISTS listing.idx_listing_owner_updated;
+DROP INDEX IF EXISTS listing.idx_listing_published_feed;

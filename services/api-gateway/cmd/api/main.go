@@ -6,8 +6,8 @@ import (
 	"net/http"
 
 	"github.com/cryptogate/realestate/packages/go-common/httpservice"
+	gatewayapi "github.com/cryptogate/realestate/services/api-gateway/internal/api"
 	gatewayauth "github.com/cryptogate/realestate/services/api-gateway/internal/auth"
-	"github.com/cryptogate/realestate/services/api-gateway/internal/routes"
 )
 
 func main() {
@@ -19,7 +19,7 @@ func main() {
 
 	cfg := httpservice.ConfigFromEnv("api-gateway", 8080, "")
 	err = httpservice.Run(ctx, cfg, func(mux *http.ServeMux) {
-		routes.Register(mux, verifier)
+		gatewayapi.Register(mux, verifier)
 	})
 	if err != nil {
 		log.Fatal(err)

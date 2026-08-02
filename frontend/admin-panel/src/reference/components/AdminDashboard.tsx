@@ -74,7 +74,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   };
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6">
+    <div className="walk-admin-dashboard flex flex-col lg:flex-row gap-6">
       {/* LEFT ADMIN RAIL */}
       <aside className="lg:w-56 shrink-0 bg-neutral-900 text-neutral-400 rounded-2xl p-4 space-y-1.5 flex flex-row lg:flex-col overflow-x-auto lg:overflow-x-visible">
         <div className="hidden lg:block px-3 py-2 text-[10px] font-bold text-neutral-500 uppercase tracking-wider">

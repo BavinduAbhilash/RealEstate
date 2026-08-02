@@ -5,7 +5,7 @@ Sri Lankan real estate listing platform for owner-direct property listings, medi
 This repository is scaffolded as a production-grade, MVP-executable monorepo:
 
 - Go microservices with clear service ownership.
-- Database per service using PostgreSQL as the source of truth.
+- Schema-per-domain PostgreSQL ownership today, with an explicit path to database-per-service extraction.
 - Firebase Auth for identity.
 - Firestore only for realtime projections such as notifications, chat, lead status, and tour status.
 - Firebase Storage or GCS for media, private documents, raw videos, and published tour assets.
@@ -94,6 +94,19 @@ Run local migrations after Postgres is healthy:
 .\scripts\migrate-local.ps1
 ```
 
+Validate the immutable paired migration stream and inspect applied versions:
+
+```powershell
+.\scripts\validate-migrations.ps1
+.\scripts\migrate-status.ps1
+```
+
+Validate API/catalog/capacity alignment, OpenAPI semantics, and the load-test script:
+
+```powershell
+make validate-contracts
+```
+
 Apply the canonical schema-per-domain root migration used by the backend goals:
 
 ```powershell
@@ -136,15 +149,27 @@ Useful local URLs:
 
 ## Repository Layout
 
-- `services/`: Go services and migrations.
+- `services/`: Go services and legacy extraction migration snapshots.
 - `frontend/`: Next.js TypeScript frontend skeleton.
 - `packages/`: shared proto/type/config placeholders.
 - `infra/`: Docker Compose, Firebase rules, local database bootstrap, and GCP Terraform direction.
 - `docs/`: architecture, database, events, API, Firebase, payment, deployment, and tour pipeline documents.
+- `contracts/http/`: OpenAPI for all gateway routes plus the per-route capacity/SLO model.
+- `cmd/migrate/`: transactional, advisory-locked, checksum-verifying migration runner.
+- `tests/load/`: safe load-test entrypoint; distributed certification follows the traffic blueprint.
+
+## API and capacity contracts
+
+- [API design](docs/api.md)
+- [API → logic → database repository structure](docs/repository-structure.md)
+- [OpenAPI 3.1 contract](contracts/http/openapi.yaml)
+- [Per-route capacity model](contracts/http/capacity.json)
+- [Maximum-traffic blueprint](docs/api-traffic-blueprint.md)
+- [Migration contract](migrations/README.md)
 
 ## Current MVP Scope
 
-The backend includes service processes, a task-split API gateway MVP, schema-per-domain root migrations, provider interfaces, mock provider implementations, Firebase rules, storage rules, event catalog, and frontend route shells. Real vendor integrations are intentionally placeholders until credentials and contracts are chosen.
+The backend includes service processes with named `api/<task>/{dto,handlers,routes} -> logic -> db` boundaries, a catalog-driven gateway, schema-per-domain root migrations, provider interfaces, mock provider implementations, Firebase rules, storage rules, event catalog, and frontend route shells. Real vendor integrations are intentionally placeholders until credentials and contracts are chosen.
 
 Local mock auth tokens:
 
