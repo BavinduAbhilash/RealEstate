@@ -3,8 +3,8 @@ import { PropertyListing, TourJob, Lead, PlatformPayment } from '../types';
 export const mockListings: PropertyListing[] = [
   {
     id: 'prop-5170-source-home',
-    title: 'Private Family Home · Video-Verified Walkthrough',
-    description: 'A bright, naturally ventilated family home presented exactly as recorded in the owner-supplied walkthrough. The interactive route covers the front entry, the open main living and work area, a separate sleeping room, and the entrance hall. The exact address, price, measurements, and unrecorded rooms remain private until the owner supplies verified listing details.',
+    title: 'Private Family Home · Source Street View Walk',
+    description: 'A bright, naturally ventilated family home presented as a linked indoor Street View path built only from frames in the owner-supplied recording. Hold-to-walk navigation covers the front entry, open main living and work area, a separate sleeping room, and the entrance hall. Uncaptured directions are not generated. The exact address, price, measurements, and unrecorded rooms remain private until the owner supplies verified listing details.',
     priceLKR: 0,
     type: 'House',
     saleOrRent: 'Sale',
@@ -17,15 +17,14 @@ export const mockListings: PropertyListing[] = [
       isPublicAddress: false
     },
     furnishedStatus: 'Semi-Furnished',
-    features: ['24 recorded walk points', 'Bright tiled living area', 'Separate sleeping room', 'Natural cross-ventilation', 'Private address'],
+    features: ['120 exact source viewpoints', 'Hold-to-walk Street View path', 'No invented rooms', 'Bright tiled living area', 'Separate sleeping room', 'Private address'],
     images: ['/tours/video-5170-walk/cover.webp'],
     videoUrl: '/tours/video-5170-walk/guided-walk.mp4',
     walkTourEnabled: true,
     walkTourStatus: 'ready',
-    walkTourQualityScore: 86,
     walkTourVerifiedAreas: 4,
     walkTourExpectedAreas: 4,
-    walkTourQualityNote: 'All published navigation viewpoints come directly from the supplied video. The listing cover alone uses constrained side-edge completion.',
+    walkTourQualityNote: 'Every visible tour point and the listing cover come directly from the supplied video. Missing 360-degree directions are left unavailable rather than generated.',
     walkTourUrl: 'prop-5170-source-home-tour',
     walkTourManifestUrl: '/tours/video-5170-walk/tour-manifest.json',
     walkTourPosterUrl: '/tours/video-5170-walk/cover.webp',

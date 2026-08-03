@@ -166,14 +166,22 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
           {/* GALLERY CONTAINER */}
           <div className="space-y-3">
             <div className="relative rounded-2xl overflow-hidden h-72 sm:h-96 md:h-[420px] bg-gray-100 border border-gray-150">
+              {property.walkTourManifestUrl && (
+                <img
+                  src={property.images[activeImageIdx]}
+                  alt=""
+                  aria-hidden="true"
+                  className="absolute inset-0 h-full w-full scale-110 object-cover opacity-35 blur-2xl"
+                />
+              )}
               <img
                 src={property.images[activeImageIdx]}
                 alt={property.title}
                 referrerPolicy="no-referrer"
-                className="w-full h-full object-cover transition-opacity duration-300"
+                className={`relative h-full w-full transition-opacity duration-300 ${property.walkTourManifestUrl ? 'object-contain' : 'object-cover'}`}
               />
               <div className="absolute top-4 left-4 flex flex-col gap-2">
-                {property.walkTourEnabled && <AIWalkableTourBadge status={property.walkTourStatus} />}
+                {property.walkTourEnabled && <AIWalkableTourBadge status={property.walkTourStatus} localVideoModel={Boolean(property.walkTourManifestUrl)} />}
                 <span className="bg-black/45 text-white text-[10px] px-2.5 py-1 rounded font-bold backdrop-blur-md">
                   Direct Owner Item
                 </span>
@@ -202,15 +210,17 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
             <div className="bg-linear-to-tr from-teal-900 to-indigo-950 text-white p-6 rounded-2xl border border-teal-800 flex flex-col sm:flex-row justify-between items-center gap-6 shadow-md">
               <div className="space-y-2 text-center sm:text-left">
                 <div className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${property.walkTourStatus === 'quality_failed' ? 'bg-amber-400 text-slate-950' : 'bg-teal-800 text-teal-200'}`}>
-                  <Sparkles className="h-3 w-3" /> {property.walkTourStatus === 'quality_failed' ? 'Technical comparison · failed review' : 'Walkable 3D Tour Powered'}
+                  <Sparkles className="h-3 w-3" /> {property.walkTourStatus === 'quality_failed' ? 'Technical comparison · failed review' : property.walkTourManifestUrl ? 'Source-image path · no generated rooms' : 'Walkable 3D Tour Powered'}
                 </div>
                 <h3 className="text-md sm:text-lg font-display font-semibold">
-                  {property.walkTourStatus === 'quality_failed' ? 'Inspect the failed reconstruction' : 'Take an indoor Street View Tour right now'}
+                  {property.walkTourStatus === 'quality_failed' ? 'Inspect the failed reconstruction' : property.walkTourManifestUrl ? 'Walk the exact indoor source viewpoints' : 'Take an indoor Street View Tour right now'}
                 </h3>
                 <p className="text-xs text-teal-200/80 leading-relaxed max-w-md">
                   {property.walkTourStatus === 'quality_failed'
                     ? property.walkTourQualityNote || 'This scan is incomplete and is available only for technical comparison.'
-                    : 'Walk virtually room-by-room and inspect the property before arranging an in-person visit.'}
+                    : property.walkTourManifestUrl
+                      ? 'Hold forward or back, use W/S, swipe, or select a room stop to move through the recorded camera path.'
+                      : 'Walk virtually room-by-room and inspect the property before arranging an in-person visit.'}
                 </p>
               </div>
 
@@ -219,7 +229,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
                 className="bg-teal-500 hover:bg-teal-400 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl flex items-center justify-center gap-2 transition-transform shrink-0 shadow-md active:scale-[0.97] cursor-pointer"
               >
                 <Play className="h-4 p-0.5 w-4 bg-white text-teal-800 rounded-full fill-teal-800" />
-                {property.walkTourStatus === 'quality_failed' ? 'Open comparison scan' : 'Launch 3D Stroll Viewer'}
+                {property.walkTourStatus === 'quality_failed' ? 'Open comparison scan' : property.walkTourManifestUrl ? 'Open source Street View' : 'Launch 3D Stroll Viewer'}
               </button>
             </div>
           )}
@@ -512,7 +522,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
                     <img src={prop.images[0]} alt={prop.title} referrerPolicy="no-referrer" className="w-[100%] h-full object-cover" />
                     {prop.walkTourEnabled && (
                       <span className="absolute top-1.5 left-1.5 bg-indigo-600 text-white text-[8px] font-bold px-1.5 py-0.5 rounded-full shadow-xs">
-                        AI Tour
+                        {prop.walkTourManifestUrl ? 'Source Street View' : 'AI Tour'}
                       </span>
                     )}
                   </div>

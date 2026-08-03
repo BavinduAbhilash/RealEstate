@@ -11,6 +11,9 @@ param(
     [ValidateRange(12, 60)]
     [int]$ViewpointCount = 24,
 
+    [ValidateRange(24, 240)]
+    [int]$StreetViewpointCount = 120,
+
     [ValidateRange(10, 120)]
     [double]$DurationSeconds = 34.86
 )
@@ -85,6 +88,11 @@ if ($frames.Count -ne $ViewpointCount) {
     throw "Expected $ViewpointCount viewpoints but generated $($frames.Count)"
 }
 
+# The listing cover must remain an exact frame from the supplied recording.
+# A frame near the first third of the route gives the clearest main-room view.
+$coverFrameIndex = [Math]::Min($frames.Count - 1, [Math]::Max(0, [Math]::Round($frames.Count / 3) - 1))
+Copy-Item -LiteralPath $frames[$coverFrameIndex].FullName -Destination (Join-Path $outputPath 'cover.webp') -Force
+
 $videoFilter = $restorationFilter -replace "fps=$([regex]::Escape($fps)),", '' -replace 'scale=900:1600:flags=lanczos', 'scale=720:1280:flags=lanczos'
 Invoke-Checked $ffmpeg @(
     '-hide_banner', '-loglevel', 'warning', '-i', $videoPath,
@@ -93,46 +101,56 @@ Invoke-Checked $ffmpeg @(
     '-movflags', '+faststart', (Join-Path $outputPath 'guided-walk.mp4')
 ) 'Guided walk export'
 
-$mapPoints = @(
-    @(20, 82), @(23, 73), @(27, 63), @(34, 56), @(43, 50), @(54, 46),
-    @(66, 45), @(76, 50), @(81, 59), @(78, 70), @(70, 79), @(60, 84),
-    @(51, 82), @(58, 75), @(67, 68), @(75, 60), @(69, 52), @(58, 49),
-    @(47, 53), @(38, 59), @(31, 66), @(27, 72), @(23, 78), @(20, 84)
-)
+$streetFramesPath = Join-Path $outputPath 'street-frames'
+[System.IO.Directory]::CreateDirectory($streetFramesPath) | Out-Null
+$streetFrameRate = $StreetViewpointCount / $DurationSeconds
+$streetFps = $streetFrameRate.ToString('0.########', $invariant)
+$streetFilter = $restorationFilter -replace "fps=$([regex]::Escape($fps))", "fps=$streetFps" -replace 'scale=900:1600:flags=lanczos', 'scale=540:960:flags=lanczos'
+Invoke-Checked $ffmpeg @(
+    '-hide_banner', '-loglevel', 'warning', '-i', $videoPath,
+    '-map_metadata', '-1', '-an', '-vf', $streetFilter,
+    '-frames:v', $StreetViewpointCount.ToString(),
+    '-c:v', 'libwebp', '-quality', '82', '-compression_level', '5',
+    (Join-Path $streetFramesPath 'point-%03d.webp')
+) 'Dense Street View point extraction'
 
-function Get-Area([int]$Index) {
-    if ($Index -le 2) { return 'Front entry' }
-    if ($Index -le 8) { return 'Main living area' }
-    if ($Index -le 12) { return 'Sleeping room' }
-    if ($Index -le 20) { return 'Main living area' }
-    return 'Entrance hall'
+$streetFrames = @(Get-ChildItem -LiteralPath $streetFramesPath -Filter 'point-*.webp' | Sort-Object Name)
+if ($streetFrames.Count -ne $StreetViewpointCount) {
+    throw "Expected $StreetViewpointCount Street View points but generated $($streetFrames.Count)"
 }
 
-$nodes = for ($index = 0; $index -lt $ViewpointCount; $index++) {
+$nodes = for ($index = 0; $index -lt $StreetViewpointCount; $index++) {
     $number = $index + 1
-    $point = if ($index -lt $mapPoints.Count) { $mapPoints[$index] } else { $mapPoints[-1] }
-    $capturedAt = [Math]::Round($index / $frameRate, 2)
-
+    $capturedAtSeconds = [Math]::Round($index / $streetFrameRate, 2)
+    $area = if ($capturedAtSeconds -lt 4.4) {
+        'Front entry'
+    } elseif ($capturedAtSeconds -lt 13.07) {
+        'Main living area'
+    } elseif ($capturedAtSeconds -lt 18.88) {
+        'Sleeping room'
+    } elseif ($capturedAtSeconds -lt 30.5) {
+        'Main living area'
+    } else {
+        'Entrance hall'
+    }
     [ordered]@{
-        id = 'view-{0:d2}' -f $number
-        image = '/tours/video-5170-walk/frames/view-{0:d2}.webp' -f $number
-        area = Get-Area $index
-        capturedAtSeconds = $capturedAt
-        previous = if ($index -gt 0) { 'view-{0:d2}' -f $index } else { $null }
-        next = if ($index -lt $ViewpointCount - 1) { 'view-{0:d2}' -f ($number + 1) } else { $null }
-        map = [ordered]@{ x = $point[0]; y = $point[1] }
+        id = 'point-{0:d3}' -f $number
+        image = '/tours/video-5170-walk/street-frames/point-{0:d3}.webp' -f $number
+        area = $area
+        capturedAtSeconds = $capturedAtSeconds
+        previous = if ($number -gt 1) { 'point-{0:d3}' -f ($number - 1) } else { $null }
+        next = if ($number -lt $StreetViewpointCount) { 'point-{0:d3}' -f ($number + 1) } else { $null }
     }
 }
 
 $manifest = [ordered]@{
-    version = 1
-    title = 'Private video home walkthrough'
-    mode = 'recorded-viewpoints'
-    viewpointCount = $ViewpointCount
+    version = 4
+    title = 'Private source-image Street View walk'
+    mode = 'source-streetview'
+    viewpointCount = $StreetViewpointCount
     durationSeconds = $DurationSeconds
-    autoplayVideo = '/tours/video-5170-walk/guided-walk.mp4'
     cover = '/tours/video-5170-walk/cover.webp'
-    disclosure = 'Views come from the supplied phone video. Peripheral cover-image edges are AI-completed; navigation frames are restored source frames.'
+    disclosure = 'Every visible viewpoint is an exact frame derived from the supplied phone recording. Hold-to-walk navigation follows the recorded camera path. Directions the camera did not capture are not generated or displayed.'
     privacy = [ordered]@{
         embeddedLocationRemoved = $true
         exactAddressExposed = $false
@@ -147,6 +165,8 @@ $manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $outpu
 [ordered]@{
     outputDirectory = $outputPath
     viewpointCount = $frames.Count
+    streetViewpointCount = $streetFrames.Count
     guidedWalkBytes = (Get-Item -LiteralPath (Join-Path $outputPath 'guided-walk.mp4')).Length
+    coverSourceFrame = $frames[$coverFrameIndex].Name
     locationMetadataRemoved = $true
 } | ConvertTo-Json

@@ -47,7 +47,7 @@ export const TrustBadge: React.FC<{ score: number }> = ({ score }) => {
 };
 
 // 3. AIWalkableTourBadge
-export const AIWalkableTourBadge: React.FC<{ status?: WalkTourStatus }> = ({ status }) => {
+export const AIWalkableTourBadge: React.FC<{ status?: WalkTourStatus; localVideoModel?: boolean }> = ({ status, localVideoModel = false }) => {
   if (status === 'quality_failed') {
     return (
       <div className="inline-flex items-center gap-1 bg-amber-500 text-slate-950 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">
@@ -60,7 +60,7 @@ export const AIWalkableTourBadge: React.FC<{ status?: WalkTourStatus }> = ({ sta
   return (
     <div className="inline-flex items-center gap-1 bg-teal-600 text-white px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">
       <Sparkles className="h-3 w-3 animate-pulse" />
-      <span>AI Tour</span>
+      <span>{localVideoModel ? 'Source Street View' : 'AI Tour'}</span>
     </div>
   );
 };
