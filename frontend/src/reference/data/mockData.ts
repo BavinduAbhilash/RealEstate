@@ -3,8 +3,8 @@ import { PropertyListing, TourJob, Lead, PlatformPayment } from '../types';
 export const mockListings: PropertyListing[] = [
   {
     id: 'prop-5170-source-home',
-    title: 'Private Family Home · Source Street View Walk',
-    description: 'A bright, naturally ventilated family home presented as a linked indoor Street View path built only from frames in the owner-supplied recording. Hold-to-walk navigation covers the front entry, open main living and work area, a separate sleeping room, and the entrance hall. Uncaptured directions are not generated. The exact address, price, measurements, and unrecorded rooms remain private until the owner supplies verified listing details.',
+    title: 'Private Family Home · Generative 360° Walk',
+    description: 'A bright, naturally ventilated family home reconstructed from the owner-supplied phone video as an interactive indoor 360° Street View. Drag to inspect every direction and click floor markers to move between the front vestibule, open main living and work area, bedroom, and interior corridor. Recorded frames anchor the room connections and photographed features; ChatGPT completes occluded and unrecorded surfaces without changing that floor-plan topology. The exact address, price, measurements, and rooms not represented in the recording remain private until the owner supplies verified listing details.',
     priceLKR: 0,
     type: 'House',
     saleOrRent: 'Sale',
@@ -17,14 +17,14 @@ export const mockListings: PropertyListing[] = [
       isPublicAddress: false
     },
     furnishedStatus: 'Semi-Furnished',
-    features: ['120 exact source viewpoints', 'Hold-to-walk Street View path', 'No invented rooms', 'Bright tiled living area', 'Separate sleeping room', 'Private address'],
+    features: ['Full 360° free look', 'Cursor floor navigation', 'Video-anchored floor plan', 'AI-completed missing views', 'Separate bedroom', 'Private address'],
     images: ['/tours/video-5170-walk/cover.webp'],
     videoUrl: '/tours/video-5170-walk/guided-walk.mp4',
     walkTourEnabled: true,
     walkTourStatus: 'ready',
     walkTourVerifiedAreas: 4,
     walkTourExpectedAreas: 4,
-    walkTourQualityNote: 'Every visible tour point and the listing cover come directly from the supplied video. Missing 360-degree directions are left unavailable rather than generated.',
+    walkTourQualityNote: 'The recorded room topology and photographed features anchor each panorama. Occluded and unrecorded directions are explicitly AI-completed and are not survey measurements.',
     walkTourUrl: 'prop-5170-source-home-tour',
     walkTourManifestUrl: '/tours/video-5170-walk/tour-manifest.json',
     walkTourPosterUrl: '/tours/video-5170-walk/cover.webp',

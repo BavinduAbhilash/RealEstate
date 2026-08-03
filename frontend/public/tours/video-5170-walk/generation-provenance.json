@@ -1,0 +1,45 @@
+{
+  "version": 1,
+  "generatedAt": "2026-08-04",
+  "sourceVideo": "IMG_5170.MOV",
+  "method": "ChatGPT built-in image generation with local WebP optimization; no KIRI or external reconstruction API used for these panorama assets",
+  "projection": "full spherical 2:1 equirectangular",
+  "completionPolicy": "Preserve photographed architectural features and recorded room connections; infer only occluded or unrecorded surfaces; remove people and identifying details; do not present inferred content as survey data.",
+  "topologyConstraint": {
+    "nodes": ["front-vestibule", "main-living", "bedroom", "corridor"],
+    "connections": [
+      ["front-vestibule", "main-living"],
+      ["main-living", "bedroom"],
+      ["main-living", "corridor"]
+    ],
+    "prohibitedChanges": ["new stairs", "new rooms", "reordered doorways", "decorative arches", "luxury remodeling"]
+  },
+  "assets": [
+    {
+      "path": "panoramas/main-living.webp",
+      "sha256": "DCD9BB6F27CE7A2039D0C422AE2B07858FEC3CA283CE268253662122D4048013",
+      "sourceFrames": ["point-027.webp", "point-038.webp", "point-070.webp", "point-090.webp"],
+      "generationPrompt": "Create a photorealistic seamless 2:1 indoor 360 panorama of the same rectangular main room, preserving the white tile, white walls, exterior dark-framed windows, carved timber door, bedroom doorway and corridor connection. Complete missing directions, remove people, retain modest furniture and condition, and prohibit extra rooms, stairs, arches, duplicated openings or luxury finishes.",
+      "correction": "Replaced generated curved openings with the straight square-cornered beams supported by the source video."
+    },
+    {
+      "path": "panoramas/bedroom.webp",
+      "sha256": "F97FB1CD7190031BD2F72ACFAF3BF4494B286899ADB9AF9A7177BE7DA26763A0",
+      "sourceFrames": ["point-048.webp", "point-052.webp", "point-055.webp", "point-062.webp"],
+      "generationPrompt": "Create a photorealistic seamless 2:1 360 panorama of the recorded small bedroom, preserving two beds, red and blue bedding, mosquito net, desk, chair, rack, ceiling fan and exactly one doorway back to the main room. Complete unseen walls while prohibiting a second exit, bathroom, corridor, closet, arch or remodeled finishes."
+    },
+    {
+      "path": "panoramas/corridor.webp",
+      "sha256": "AAD02B1420E79826B64CF8D6B9491A3C9F38427E941E06FC870D40BEA5EC5959",
+      "sourceFrames": ["point-090.webp", "point-110.webp", "point-116.webp", "point-120.webp"],
+      "generationPrompt": "Create a photorealistic seamless 2:1 360 panorama of the same narrow white corridor, preserving worn white tile, dark door trim, the recorded doorway order, carved timber door and connection back to the main room. Leave unrecorded door interiors dark or closed and prohibit new corridors, stairs, arches or reordered openings."
+    },
+    {
+      "path": "panoramas/front-vestibule.webp",
+      "sha256": "E47E24EE08C56DD2D47176FBF37276441A2A267806EF73BE9AAE89A6E7F89D30",
+      "sourceFrames": ["point-003.webp", "point-006.webp", "point-012.webp", "point-018.webp"],
+      "generationPrompt": "Create a photorealistic seamless 2:1 360 panorama of the recorded bright front vestibule, preserving the dark timber glass/security door, adjacent window, built-in cabinet, half-wall, white tile and one wide straight opening to the main room on the opposite side. Prohibit extra doors, rooms, stairs, arches or remodeling.",
+      "correction": "Removed a generated decorative arch and restored the straight horizontal beam shown in the source video."
+    }
+  ]
+}
