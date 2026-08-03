@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "provider": "kiri-engine",
+  "providerTaskId": "243d62c09680419cb15fefda3224b7dd",
+  "providerStatus": "successful",
+  "qualityGate": "failed",
+  "publishable": false,
+  "checkedAt": "2026-08-03T09:45:00Z",
+  "metrics": {
+    "gaussianCount": 201644,
+    "shBands": 3,
+    "nanCount": 0,
+    "browserNonBlackPixelRatio": 1,
+    "browserWalkMode": true,
+    "browserCollisionActive": true,
+    "visualRecognizability": "failed",
+    "severeGhosting": true
+  },
+  "reasons": [
+    "The reconstructed rooms are not clearly recognizable.",
+    "Severe ghosting and blur make property inspection unreliable.",
+    "A provider success status is not sufficient for publication."
+  ],
+  "recommendedAction": "Retake the source video slowly at full camera quality without WhatsApp recompression, then submit only after explicit approval."
+}

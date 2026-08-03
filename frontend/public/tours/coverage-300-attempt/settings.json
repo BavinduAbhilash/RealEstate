@@ -1,0 +1,65 @@
+{
+  "version": 2,
+  "tonemapping": "neutral",
+  "highPrecisionRendering": false,
+  "background": {
+    "color": [
+      0.015,
+      0.025,
+      0.045
+    ]
+  },
+  "postEffectSettings": {
+    "sharpness": {
+      "enabled": true,
+      "amount": 0.18
+    },
+    "bloom": {
+      "enabled": false,
+      "intensity": 1,
+      "blurLevel": 2
+    },
+    "grading": {
+      "enabled": true,
+      "brightness": 0,
+      "contrast": 1.01,
+      "saturation": 1.01,
+      "tint": [
+        1,
+        1,
+        1
+      ]
+    },
+    "vignette": {
+      "enabled": false,
+      "intensity": 0.5,
+      "inner": 0.3,
+      "outer": 0.75,
+      "curvature": 1
+    },
+    "fringing": {
+      "enabled": false,
+      "intensity": 0.5
+    }
+  },
+  "animTracks": [],
+  "cameras": [
+    {
+      "initial": {
+        "position": [
+          -53.89836417814641,
+          1.1577937089761356,
+          0.19914880565571336
+        ],
+        "target": [
+          -56.62833667166515,
+          0.916561787263916,
+          1.4194181794327045
+        ],
+        "fov": 75
+      }
+    }
+  ],
+  "annotations": [],
+  "startMode": "default"
+}

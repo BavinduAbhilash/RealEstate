@@ -5,6 +5,8 @@ import {
 } from 'lucide-react';
 import { PropertyListing, AppLanguage } from '../types';
 import { formatLKR, WhatsAppButton } from './SharedComponents';
+import { GaussianTourViewer } from './GaussianTourViewer';
+import { RecordedWalkTourViewer } from './RecordedWalkTourViewer';
 
 interface TourViewerPageProps {
   currentLang: AppLanguage;
@@ -38,6 +40,14 @@ export const TourViewerPage: React.FC<TourViewerPageProps> = ({
   property,
   onExitTour
 }) => {
+  if (property.walkTourManifestUrl) {
+    return <RecordedWalkTourViewer property={property} onExitTour={onExitTour} />;
+  }
+
+  if (property.walkTourModelUrl) {
+    return <GaussianTourViewer property={property} onExitTour={onExitTour} />;
+  }
+
   // Let's establish room traversal mock structure
   const rooms: RoomNode[] = [
     {

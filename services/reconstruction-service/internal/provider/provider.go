@@ -3,11 +3,12 @@ package provider
 import "context"
 
 type CreateReconstructionJobInput struct {
-	TourJobID     string
-	PropertyID    string
-	VideoAssetURL string
-	CallbackURL   string
-	Metadata      map[string]string
+	TourJobID      string
+	PropertyID     string
+	VideoAssetURL  string
+	ImageAssetURLs []string
+	CallbackURL    string
+	Metadata       map[string]string
 }
 
 type ReconstructionJob struct {
@@ -26,6 +27,7 @@ type ReconstructionJobStatus struct {
 type ReconstructionAssets struct {
 	ProviderJobID string
 	Assets        []ReconstructionAsset
+	Validation    *ArtifactValidation `json:"validation,omitempty"`
 }
 
 type ReconstructionAsset struct {
@@ -33,6 +35,15 @@ type ReconstructionAsset struct {
 	Format    string
 	SourceURL string
 	SizeBytes int64
+}
+
+type ArtifactValidation struct {
+	Passed          bool     `json:"passed"`
+	VertexCount     int64    `json:"vertex_count"`
+	CameraPoseCount int      `json:"camera_pose_count"`
+	SplatBytes      int64    `json:"splat_bytes"`
+	ArchiveBytes    int64    `json:"archive_bytes"`
+	Reasons         []string `json:"reasons"`
 }
 
 type ReconstructionProvider interface {

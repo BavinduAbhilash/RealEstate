@@ -3,12 +3,14 @@ import {
   ArrowRight,
   ArrowUpRight,
   BadgeCheck,
+  AlertTriangle,
   Bath,
   BedDouble,
   Building2,
   Check,
   Home,
   Landmark,
+  LoaderCircle,
   MapPin,
   Maximize2,
   Play,
@@ -51,7 +53,9 @@ export function LandingPage({
   const t = translations[currentLang] || translations.en;
   const [calculatorPrice, setCalculatorPrice] = useState(35_000_000);
   const savedCommission = calculatorPrice * 0.03;
-  const tourListings = featuredListings.filter(listing => listing.walkTourEnabled).slice(0, 3);
+  const tourListings = featuredListings
+    .filter(listing => listing.walkTourEnabled || listing.walkTourStatus === 'processing')
+    .slice(0, 6);
 
   const headline = currentLang === 'si'
     ? <>දේපළක් සොයන්න. <span>ඇතුළට ඇවිදින්න.</span> අයිතිකරු සමඟ සෘජුව කතා කරන්න.</>
@@ -148,7 +152,13 @@ export function LandingPage({
                   <img src={property.images[0]} alt={property.title} referrerPolicy="no-referrer" />
                   <span className="we-media-scrim" />
                   <span className="we-media-topline">
-                    <span className="we-tour-pill"><Play size={11} fill="currentColor" /> AI walkable tour</span>
+                    <span className="we-tour-pill">
+                      {property.walkTourStatus === 'processing'
+                        ? <><LoaderCircle size={11} className="animate-spin" /> 3D scan processing</>
+                        : property.walkTourStatus === 'quality_failed'
+                          ? <><AlertTriangle size={11} /> Failed quality review</>
+                          : <><Play size={11} fill="currentColor" /> AI walkable tour</>}
+                    </span>
                     {property.verifiedOwner && <span className="we-verified-pill"><BadgeCheck size={12} /> Verified</span>}
                   </span>
                   <span className="we-media-bottomline">
@@ -168,15 +178,33 @@ export function LandingPage({
                   <div className="we-property-facts">
                     {property.bedrooms && <span><BedDouble size={15} /> {property.bedrooms} beds</span>}
                     {property.bathrooms && <span><Bath size={15} /> {property.bathrooms} baths</span>}
-                    <span><Maximize2 size={14} /> {property.floorAreaSqFt ? `${property.floorAreaSqFt} sqft` : `${property.landSizePerches} perch`}</span>
+                    <span>
+                      <Maximize2 size={14} />
+                      {property.floorAreaSqFt
+                        ? `${property.floorAreaSqFt} sqft`
+                        : property.landSizePerches
+                          ? `${property.landSizePerches} perch`
+                          : 'Details pending'}
+                    </span>
                   </div>
                   <div className="we-property-actions">
                     <button onClick={() => onNavigateToDetails(property.id)}>View property</button>
                     <button
                       className="we-property-tour-button"
-                      onClick={() => property.walkTourUrl && onNavigateToTour(property.walkTourUrl)}
+                      onClick={() => property.walkTourStatus === 'processing'
+                        ? onNavigateToDetails(property.id)
+                        : property.walkTourUrl && onNavigateToTour(property.walkTourUrl)}
                     >
-                      Walk in 3D <Play size={13} fill="currentColor" />
+                      {property.walkTourStatus === 'processing'
+                        ? 'View scan status'
+                        : property.walkTourStatus === 'quality_failed'
+                          ? 'Open comparison'
+                          : 'Walk in 3D'}
+                      {property.walkTourStatus === 'processing'
+                        ? <LoaderCircle size={13} className="animate-spin" />
+                        : property.walkTourStatus === 'quality_failed'
+                          ? <AlertTriangle size={13} />
+                          : <Play size={13} fill="currentColor" />}
                     </button>
                   </div>
                 </div>
@@ -231,15 +259,15 @@ export function LandingPage({
           <header className="we-section-heading">
             <div>
               <span className="we-section-kicker">For property owners</span>
-              <h2>One phone video. A home people can walk through.</h2>
+              <h2>Every room captured. One connected home.</h2>
             </div>
-            <p>No special camera crew. We turn a slow room-by-room recording into an interactive property experience.</p>
+            <p>Use a recent phone and follow the guided room-and-floor capture so no space disappears during reconstruction.</p>
           </header>
           <ol className="we-process-grid">
             {[
-              ['Record naturally', 'Walk slowly, keep the lights on, and show every room transition.'],
-              ['We build the tour', 'Our reconstruction pipeline adds movement points, room labels, and a radar plan.'],
-              ['Publish with confidence', 'Verification, property facts, photos, and the tour live together.'],
+              ['Cover every room', 'Use 0.5×, keep lights on, and record three slow loops—centre, upward, and downward.'],
+              ['Connect every floor', 'Keep recording through doors, halls, landings, and stairs so the full route stays aligned.'],
+              ['Pass the quality gate', 'Every declared area must be present, recognizable, and browser-navigable before publication.'],
               ['Meet serious buyers', 'Buyers arrive informed and contact you directly when they are ready.']
             ].map(([title, copy], index) => (
               <li key={title}>

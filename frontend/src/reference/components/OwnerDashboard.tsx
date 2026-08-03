@@ -28,6 +28,13 @@ interface OwnerDashboardProps {
   currentLang: 'en' | 'si' | 'ta';
 }
 
+interface CaptureAreaDraft {
+  id: string;
+  name: string;
+  floor: string;
+  videoName: string;
+}
+
 export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
   ownerId,
   listings,
@@ -80,6 +87,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
     'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=600&q=80'
   ]);
   const [uploadedVideoName, setUploadedVideoName] = useState('');
+  const [captureAreas, setCaptureAreas] = useState<CaptureAreaDraft[]>([
+    { id: 'capture-living', name: 'Living / main room', floor: '1', videoName: '' },
+    { id: 'capture-separate', name: 'Separate room', floor: '1', videoName: '' }
+  ]);
   
   // Docs
   const [nicUploaded, setNicUploaded] = useState(false);
@@ -102,6 +113,19 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
     setSelectedFeatures(prev => 
       prev.includes(feat) ? prev.filter(f => f !== feat) : [...prev, feat]
     );
+  };
+
+  const updateCaptureArea = (id: string, updates: Partial<CaptureAreaDraft>) => {
+    setCaptureAreas(current => current.map(captureArea => (
+      captureArea.id === id ? { ...captureArea, ...updates } : captureArea
+    )));
+  };
+
+  const addCaptureArea = () => {
+    setCaptureAreas(current => [
+      ...current,
+      { id: `capture-${Date.now()}`, name: '', floor: '1', videoName: '' }
+    ]);
   };
 
   // Triggering new listing submission
@@ -166,6 +190,10 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
     setTitle('');
     setDescription('');
     setUploadedVideoName('');
+    setCaptureAreas([
+      { id: 'capture-living', name: 'Living / main room', floor: '1', videoName: '' },
+      { id: 'capture-separate', name: 'Separate room', floor: '1', videoName: '' }
+    ]);
     setActiveTab('listings');
 
     // Simulate Admin Auto-approving listing for easier UX in prototype
@@ -807,21 +835,75 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                 <div className="bg-indigo-50 border border-indigo-200 text-indigo-900 p-4 rounded-xl space-y-1 leading-relaxed">
                   <p className="font-bold flex items-center gap-1"><Video className="h-4 w-4 text-indigo-650" /> Walkthrough Video Guidelines</p>
                   <p className="text-gray-650 font-sans">
-                    No complicated photogrammetry machinery or drone runs needed. Just record a continuous video on your smartphone following these steps:
+                    Use the 0.5× ultra-wide lens and capture every declared room and floor. Short walkthrough clips are rejected because unseen areas cannot be reconstructed reliably.
                   </p>
                   <ul className="list-disc pl-4 space-y-0.5 text-gray-650 font-sans mt-2">
-                    <li><strong>Smooth Pace:</strong> Move slowly from room to room. Do not pan too fast.</li>
-                    <li><strong>Continuous:</strong> Do not stitch clips. A single continuous walking flow is best.</li>
+                    <li><strong>Three loops per room:</strong> Circle slowly while aiming centre, upward, then downward.</li>
+                    <li><strong>Connected route:</strong> Keep recording through every door, hallway, landing, and staircase.</li>
                     <li><strong>Lighting:</strong> Open windows, turn on indoor ceiling and wall lights.</li>
-                    <li><strong>Privacy:</strong> Please do not film personal documents, sensitive family cards, or pets.</li>
+                    <li><strong>Static scene:</strong> Ask people and pets to leave; moving subjects create ghosting.</li>
+                    <li><strong>Privacy:</strong> Remove personal documents, family cards, and location-revealing material.</li>
                   </ul>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-5 gap-6 items-center">
+                <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+                  <p className="font-bold">New quality-first capture strategy</p>
+                  <p className="mt-1 leading-relaxed text-amber-900/80">
+                    Upload one detailed video for every room, then one continuous connection route through doors, halls, landings, and stairs. WalkEstate reconstructs the rooms separately and links them into one floor-by-floor tour.
+                  </p>
+                </div>
+
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-3">
+                    <div>
+                      <p className="font-bold text-gray-950">1. Declare and scan every area</p>
+                      <p className="mt-0.5 text-[10px] text-gray-500">Record 2–4 slow minutes and three viewing loops for each room.</p>
+                    </div>
+                    <button type="button" onClick={addCaptureArea} className="flex items-center gap-1 rounded-lg border border-gray-200 bg-white px-3 py-2 text-[10px] font-bold text-gray-800 hover:border-teal-400">
+                      <Plus className="h-3.5 w-3.5" /> Add room
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    {captureAreas.map((captureArea, index) => (
+                      <div key={captureArea.id} className="rounded-xl border border-gray-200 bg-white p-3.5 shadow-2xs">
+                        <div className="mb-3 flex items-center justify-between">
+                          <span className="font-bold text-gray-950">Area {index + 1}</span>
+                          {captureAreas.length > 1 && (
+                            <button type="button" aria-label={`Remove area ${index + 1}`} onClick={() => setCaptureAreas(current => current.filter(item => item.id !== captureArea.id))} className="rounded-md p-1 text-gray-400 hover:bg-rose-50 hover:text-rose-600">
+                              <Trash2 className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                        <div className="grid grid-cols-[1fr_76px] gap-2">
+                          <label className="space-y-1">
+                            <span className="text-[10px] font-semibold text-gray-500">Room / area name</span>
+                            <input value={captureArea.name} onChange={event => updateCaptureArea(captureArea.id, { name: event.target.value })} placeholder="e.g. Kitchen" className="w-full rounded-lg border border-gray-200 bg-gray-50 p-2 text-xs" />
+                          </label>
+                          <label className="space-y-1">
+                            <span className="text-[10px] font-semibold text-gray-500">Floor</span>
+                            <input type="number" min="1" value={captureArea.floor} onChange={event => updateCaptureArea(captureArea.id, { floor: event.target.value })} className="w-full rounded-lg border border-gray-200 bg-gray-50 p-2 text-xs" />
+                          </label>
+                        </div>
+                        <label className={`relative mt-3 flex cursor-pointer items-center justify-between gap-3 rounded-lg border border-dashed p-3 ${captureArea.videoName ? 'border-emerald-300 bg-emerald-50 text-emerald-800' : 'border-gray-300 bg-gray-50 text-gray-600 hover:border-teal-400'}`}>
+                          <span className="flex min-w-0 items-center gap-2">
+                            {captureArea.videoName ? <CheckCircle className="h-4 w-4 shrink-0" /> : <Video className="h-4 w-4 shrink-0" />}
+                            <span className="truncate text-[10px] font-semibold">{captureArea.videoName || 'Choose original room video'}</span>
+                          </span>
+                          <span className="shrink-0 text-[9px] font-bold uppercase">{captureArea.videoName ? 'Ready' : '2–4 min'}</span>
+                          <input type="file" accept="video/*" className="absolute inset-0 cursor-pointer opacity-0" onChange={event => updateCaptureArea(captureArea.id, { videoName: event.target.files?.[0]?.name || '' })} />
+                        </label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 items-center gap-6 md:grid-cols-5">
                   <div className="md:col-span-3">
+                    <p className="mb-2 font-bold text-gray-950">2. Upload the continuous connection route</p>
                     <UploadDropzone 
-                      label="Upload walk video file"
-                      subLabel="Maximum MP4, MOV size up to 250MB."
+                      label="Upload halls, doors, landings & stairs video"
+                      subLabel="Start in the first room and keep recording until every declared area and floor is connected."
                       acceptTypes="video/*"
                       iconType="video"
                       onUploadSimulated={(name) => setUploadedVideoName(name)}
@@ -829,11 +911,13 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                   </div>
 
                   <div className="md:col-span-2 bg-gray-50 p-4 rounded-xl border border-gray-100 space-y-2">
-                    <p className="font-semibold text-gray-950 uppercase text-[10px]">Reconstruction checklist</p>
+                    <p className="font-semibold text-gray-950 uppercase text-[10px]">Publication gate</p>
                     <div className="space-y-1.5 text-[10px] text-gray-600">
-                      <div className="flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-600" /> Walk slowly (under 0.5m/s)</div>
-                      <div className="flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-600" /> Keep camera level (1.5m height)</div>
-                      <div className="flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-600" /> Avoid fast rotation shakes</div>
+                      <div className="flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-600" /> Every declared area has its own scan</div>
+                      <div className="flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-600" /> Three loops and 2+ minutes per room</div>
+                      <div className="flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-600" /> Doors and stairs form one route</div>
+                      <div className="flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-600" /> Each room is recognizable in review</div>
+                      <div className="flex items-center gap-1.5"><Check className="h-3 w-3 text-emerald-600" /> Browser navigation passes before publish</div>
                     </div>
                   </div>
                 </div>
@@ -1015,7 +1099,7 @@ export const OwnerDashboard: React.FC<OwnerDashboardProps> = ({
                               ERROR DETAIL: "{job.errorMessage}"
                             </p>
                             <p className="text-[10px] text-rose-850 bg-white/70 p-2 rounded leading-relaxed">
-                              <strong>Retake advice:</strong> Hold your smartphone vertically or horizontally with both hands close to your body. Walk very slowly. Open curtains to let daylight wash the rooms. Tap to record and upload again. WalkEstate doesn't charge for retaken videos!
+                              <strong>Retake advice:</strong> Use 0.5×, record three slow loops in every room, keep recording through doors and stairs, turn on all lights, and remove moving people or pets. WalkEstate doesn't charge for retaken videos!
                             </p>
                             <button
                               onClick={() => {
