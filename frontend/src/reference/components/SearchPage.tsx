@@ -333,7 +333,7 @@ export const SearchPage: React.FC<SearchPageProps> = ({
                           className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                         />
                         <div className="absolute top-2 left-2 flex flex-col gap-1 items-start z-10">
-                          {property.walkTourEnabled && <AIWalkableTourBadge status={property.walkTourStatus} />}
+                          {property.walkTourEnabled && <AIWalkableTourBadge status={property.walkTourStatus} localVideoModel={Boolean(property.walkTourManifestUrl)} />}
                           {property.verifiedOwner && (
                             <span className="bg-slate-900 border border-slate-800 text-white text-[9px] px-2 py-0.5 rounded font-bold uppercase tracking-wider">
                               Verified Direct
