@@ -32,11 +32,14 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
   const [leadName, setLeadName] = useState('');
   const [leadPhone, setLeadPhone] = useState('');
   const [leadEmail, setLeadEmail] = useState('');
-  const [leadMessage, setLeadMessage] = useState(`Hello Rohan/Sanduni, I am highly interested in your property "${property.title}". I watched your walkable virtual tour and would love to clarify the deed condition and schedule a site visit.`);
+  const [leadMessage, setLeadMessage] = useState(`Hello ${property.ownerName}, I am interested in your property "${property.title}". I watched the virtual walkthrough and would like to request the verified property details and discuss a site visit.`);
   const [visitDate, setVisitDate] = useState('');
   const [visitTime, setVisitTime] = useState('');
   const [visitSuccess, setVisitSuccess] = useState(false);
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const hasCoreSpecs = [property.bedrooms, property.bathrooms, property.landSizePerches, property.floorAreaSqFt]
+    .some(value => value !== undefined && value !== 0);
+  const hasDirectPhone = property.ownerPhone.trim().length > 0;
 
   // Filter similar properties (exclude current, matching same district or type)
   const similarProperties = useMemo(() => {
@@ -115,18 +118,24 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
                 </h1>
                 <p className="text-xs text-gray-500 flex items-center gap-1">
                   <MapPin className="h-4 w-4 text-rose-500" />
-                  <span className="font-semibold">{property.location.area}, {property.location.city}, {property.location.district} Province</span>
+                  <span className="font-semibold">
+                    {property.location.isPublicAddress
+                      ? `${property.location.area}, ${property.location.city}, ${property.location.district} Province`
+                      : `${property.location.area}, ${property.location.city}`}
+                  </span>
                 </p>
               </div>
 
               <div className="text-left sm:text-right space-y-1">
                 <PriceTag amount={property.priceLKR} saleOrRent={property.saleOrRent} />
-                <p className="text-[10px] text-gray-400">Fixed Platform Price • No Broker markup</p>
+                <p className="text-[10px] text-gray-400">
+                  {property.priceLKR > 0 ? 'Owner-listed price • No broker markup' : 'Price pending owner confirmation'}
+                </p>
               </div>
             </div>
 
             {/* Core Specs Row */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-gray-50 p-3.5 rounded-xl text-center">
+            {hasCoreSpecs && <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-gray-50 p-3.5 rounded-xl text-center">
               {property.bedrooms !== undefined && (
                 <div className="space-y-0.5">
                   <span className="text-[10px] font-bold text-gray-400 uppercase">Bedrooms</span>
@@ -151,7 +160,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
                   <p className="text-sm font-semibold text-gray-900">{property.floorAreaSqFt} SqFt</p>
                 </div>
               ) : null}
-            </div>
+            </div>}
           </div>
 
           {/* GALLERY CONTAINER */}
@@ -164,7 +173,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
                 className="w-full h-full object-cover transition-opacity duration-300"
               />
               <div className="absolute top-4 left-4 flex flex-col gap-2">
-                {property.walkTourEnabled && <AIWalkableTourBadge />}
+                {property.walkTourEnabled && <AIWalkableTourBadge status={property.walkTourStatus} />}
                 <span className="bg-black/45 text-white text-[10px] px-2.5 py-1 rounded font-bold backdrop-blur-md">
                   Direct Owner Item
                 </span>
@@ -192,12 +201,16 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
           {property.walkTourEnabled && (
             <div className="bg-linear-to-tr from-teal-900 to-indigo-950 text-white p-6 rounded-2xl border border-teal-800 flex flex-col sm:flex-row justify-between items-center gap-6 shadow-md">
               <div className="space-y-2 text-center sm:text-left">
-                <div className="inline-flex items-center gap-1 bg-teal-800 text-teal-200 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-                  <Sparkles className="h-3 w-3 text-teal-400" /> Walkable 3D Tour Powered
+                <div className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${property.walkTourStatus === 'quality_failed' ? 'bg-amber-400 text-slate-950' : 'bg-teal-800 text-teal-200'}`}>
+                  <Sparkles className="h-3 w-3" /> {property.walkTourStatus === 'quality_failed' ? 'Technical comparison · failed review' : 'Walkable 3D Tour Powered'}
                 </div>
-                <h3 className="text-md sm:text-lg font-display font-semibold">Take an indoor Street View Tour right now</h3>
+                <h3 className="text-md sm:text-lg font-display font-semibold">
+                  {property.walkTourStatus === 'quality_failed' ? 'Inspect the failed reconstruction' : 'Take an indoor Street View Tour right now'}
+                </h3>
                 <p className="text-xs text-teal-200/80 leading-relaxed max-w-md">
-                  You can walk virtually room-by-room through the living area, kitchen, rooftop garden, and inspect the structural finishes without physical traffic delays of Colombo!
+                  {property.walkTourStatus === 'quality_failed'
+                    ? property.walkTourQualityNote || 'This scan is incomplete and is available only for technical comparison.'
+                    : 'Walk virtually room-by-room and inspect the property before arranging an in-person visit.'}
                 </p>
               </div>
 
@@ -206,7 +219,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
                 className="bg-teal-500 hover:bg-teal-400 text-white font-bold text-xs sm:text-sm px-5 py-3 rounded-xl flex items-center justify-center gap-2 transition-transform shrink-0 shadow-md active:scale-[0.97] cursor-pointer"
               >
                 <Play className="h-4 p-0.5 w-4 bg-white text-teal-800 rounded-full fill-teal-800" />
-                Launch 3D Stroll Viewer
+                {property.walkTourStatus === 'quality_failed' ? 'Open comparison scan' : 'Launch 3D Stroll Viewer'}
               </button>
             </div>
           )}
@@ -252,25 +265,32 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
                 <UserCircle className="h-6 w-6" />
               </div>
               <div className="space-y-0.5">
-                <span className="text-[9px] uppercase font-bold text-teal-750">Seller Direct Owner</span>
+                <span className="text-[9px] uppercase font-bold text-teal-750">
+                  {property.verifiedOwner ? 'Verified direct owner' : 'Owner verification pending'}
+                </span>
                 <p className="text-xs font-bold text-gray-900">{property.ownerName}</p>
               </div>
             </div>
 
-            <div className="space-y-2">
-              {/* WhatsApp direct is gold-standard action */}
-              <WhatsAppButton 
-                phone={property.ownerPhone} 
-                label={t.whatsappContact}
-                messageText={`Hello ${property.ownerName}, I saw your property "${property.title}" on WalkEstate and completed the AI walkthrough. I am interested in negotiating. Let me know when you are free.`}
-              />
-              <a 
-                href={`tel:${property.ownerPhone}`}
-                className="w-full py-2 border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs rounded-xl font-medium text-center block transition-colors shadow-2xs"
-              >
-                {t.callContact}: {property.ownerPhone}
-              </a>
-            </div>
+            {hasDirectPhone ? (
+              <div className="space-y-2">
+                <WhatsAppButton
+                  phone={property.ownerPhone}
+                  label={t.whatsappContact}
+                  messageText={`Hello ${property.ownerName}, I saw your property "${property.title}" on WalkEstate and completed the walkthrough. I am interested in learning more. Let me know when you are free.`}
+                />
+                <a
+                  href={`tel:${property.ownerPhone}`}
+                  className="w-full py-2 border border-gray-200 hover:bg-gray-50 text-gray-700 text-xs rounded-xl font-medium text-center block transition-colors shadow-2xs"
+                >
+                  {t.callContact}: {property.ownerPhone}
+                </a>
+              </div>
+            ) : (
+              <p className="rounded-xl border border-amber-100 bg-amber-50 p-3 text-[10px] leading-5 text-amber-800">
+                Direct contact is hidden until the owner completes phone verification. Use the private enquiry form below.
+              </p>
+            )}
           </div>
 
           {/* Detailed Trust Score Panel */}
@@ -280,7 +300,13 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
               <div className="flex items-baseline gap-2">
                 <span className="text-3xl font-bold font-mono text-white">{property.trustScore}%</span>
                 <span className="text-xs text-teal-200 font-semibold">
-                  {property.trustScore >= 90 ? 'Outstanding Trust' : 'Medium-High Trust'}
+                  {property.trustScore >= 90
+                    ? 'Outstanding trust'
+                    : property.trustScore >= 70
+                      ? 'High trust'
+                      : property.trustScore >= 50
+                        ? 'Moderate trust'
+                        : 'Limited verification'}
                 </span>
               </div>
               <p className="text-[10px] text-teal-200/70 leading-relaxed font-sans mt-1">
@@ -292,16 +318,26 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
             <div className="space-y-2 border-t border-teal-900/60 pt-3 text-[11px]">
               <div className="flex items-center justify-between text-teal-100">
                 <span className="flex items-center gap-1.5 font-sans">
-                  <Check className="h-3.5 w-3.5 text-teal-400" /> Phone Checked
+                  {hasDirectPhone && property.verifiedOwner
+                    ? <Check className="h-3.5 w-3.5 text-teal-400" />
+                    : <span className="h-1.5 w-1.5 bg-amber-400 rounded-full inline-block ml-1" />}
+                  Phone check
                 </span>
-                <span className="font-semibold text-teal-300">Verified</span>
+                <span className={hasDirectPhone && property.verifiedOwner ? 'font-semibold text-teal-300' : 'text-amber-300 font-medium'}>
+                  {hasDirectPhone && property.verifiedOwner ? 'Verified' : 'Not supplied'}
+                </span>
               </div>
 
               <div className="flex items-center justify-between text-teal-100">
                 <span className="flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-teal-400" /> Identity NIC Checked
+                  {property.documents.nicUploaded
+                    ? <Check className="h-3.5 w-3.5 text-teal-400" />
+                    : <span className="h-1.5 w-1.5 bg-amber-400 rounded-full inline-block ml-1" />}
+                  Identity document
                 </span>
-                <span className="font-semibold text-teal-300">Verified</span>
+                <span className={property.documents.nicUploaded ? 'font-semibold text-teal-300' : 'text-amber-300 font-medium'}>
+                  {property.documents.nicUploaded ? 'Supplied' : 'Not supplied'}
+                </span>
               </div>
 
               <div className="flex items-center justify-between text-teal-100">

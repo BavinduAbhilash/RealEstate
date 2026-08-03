@@ -1,0 +1,311 @@
+{
+  "version": 1,
+  "title": "Private video home walkthrough",
+  "mode": "recorded-viewpoints",
+  "viewpointCount": 24,
+  "durationSeconds": 34.86,
+  "autoplayVideo": "/tours/video-5170-walk/guided-walk.mp4",
+  "cover": "/tours/video-5170-walk/cover.webp",
+  "disclosure": "Views come from the supplied phone video. Peripheral cover-image edges are AI-completed; navigation frames are restored source frames.",
+  "privacy": {
+    "embeddedLocationRemoved": true,
+    "exactAddressExposed": false,
+    "audioRemoved": true
+  },
+  "areas": [
+    "Front entry",
+    "Main living area",
+    "Sleeping room",
+    "Entrance hall"
+  ],
+  "nodes": [
+    {
+      "id": "view-01",
+      "image": "/tours/video-5170-walk/frames/view-01.webp",
+      "area": "Front entry",
+      "capturedAtSeconds": 0.0,
+      "previous": null,
+      "next": "view-02",
+      "map": {
+        "x": 20,
+        "y": 82
+      }
+    },
+    {
+      "id": "view-02",
+      "image": "/tours/video-5170-walk/frames/view-02.webp",
+      "area": "Front entry",
+      "capturedAtSeconds": 1.45,
+      "previous": "view-01",
+      "next": "view-03",
+      "map": {
+        "x": 23,
+        "y": 73
+      }
+    },
+    {
+      "id": "view-03",
+      "image": "/tours/video-5170-walk/frames/view-03.webp",
+      "area": "Front entry",
+      "capturedAtSeconds": 2.9,
+      "previous": "view-02",
+      "next": "view-04",
+      "map": {
+        "x": 27,
+        "y": 63
+      }
+    },
+    {
+      "id": "view-04",
+      "image": "/tours/video-5170-walk/frames/view-04.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 4.36,
+      "previous": "view-03",
+      "next": "view-05",
+      "map": {
+        "x": 34,
+        "y": 56
+      }
+    },
+    {
+      "id": "view-05",
+      "image": "/tours/video-5170-walk/frames/view-05.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 5.81,
+      "previous": "view-04",
+      "next": "view-06",
+      "map": {
+        "x": 43,
+        "y": 50
+      }
+    },
+    {
+      "id": "view-06",
+      "image": "/tours/video-5170-walk/frames/view-06.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 7.26,
+      "previous": "view-05",
+      "next": "view-07",
+      "map": {
+        "x": 54,
+        "y": 46
+      }
+    },
+    {
+      "id": "view-07",
+      "image": "/tours/video-5170-walk/frames/view-07.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 8.72,
+      "previous": "view-06",
+      "next": "view-08",
+      "map": {
+        "x": 66,
+        "y": 45
+      }
+    },
+    {
+      "id": "view-08",
+      "image": "/tours/video-5170-walk/frames/view-08.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 10.17,
+      "previous": "view-07",
+      "next": "view-09",
+      "map": {
+        "x": 76,
+        "y": 50
+      }
+    },
+    {
+      "id": "view-09",
+      "image": "/tours/video-5170-walk/frames/view-09.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 11.62,
+      "previous": "view-08",
+      "next": "view-10",
+      "map": {
+        "x": 81,
+        "y": 59
+      }
+    },
+    {
+      "id": "view-10",
+      "image": "/tours/video-5170-walk/frames/view-10.webp",
+      "area": "Sleeping room",
+      "capturedAtSeconds": 13.07,
+      "previous": "view-09",
+      "next": "view-11",
+      "map": {
+        "x": 78,
+        "y": 70
+      }
+    },
+    {
+      "id": "view-11",
+      "image": "/tours/video-5170-walk/frames/view-11.webp",
+      "area": "Sleeping room",
+      "capturedAtSeconds": 14.52,
+      "previous": "view-10",
+      "next": "view-12",
+      "map": {
+        "x": 70,
+        "y": 79
+      }
+    },
+    {
+      "id": "view-12",
+      "image": "/tours/video-5170-walk/frames/view-12.webp",
+      "area": "Sleeping room",
+      "capturedAtSeconds": 15.98,
+      "previous": "view-11",
+      "next": "view-13",
+      "map": {
+        "x": 60,
+        "y": 84
+      }
+    },
+    {
+      "id": "view-13",
+      "image": "/tours/video-5170-walk/frames/view-13.webp",
+      "area": "Sleeping room",
+      "capturedAtSeconds": 17.43,
+      "previous": "view-12",
+      "next": "view-14",
+      "map": {
+        "x": 51,
+        "y": 82
+      }
+    },
+    {
+      "id": "view-14",
+      "image": "/tours/video-5170-walk/frames/view-14.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 18.88,
+      "previous": "view-13",
+      "next": "view-15",
+      "map": {
+        "x": 58,
+        "y": 75
+      }
+    },
+    {
+      "id": "view-15",
+      "image": "/tours/video-5170-walk/frames/view-15.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 20.34,
+      "previous": "view-14",
+      "next": "view-16",
+      "map": {
+        "x": 67,
+        "y": 68
+      }
+    },
+    {
+      "id": "view-16",
+      "image": "/tours/video-5170-walk/frames/view-16.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 21.79,
+      "previous": "view-15",
+      "next": "view-17",
+      "map": {
+        "x": 75,
+        "y": 60
+      }
+    },
+    {
+      "id": "view-17",
+      "image": "/tours/video-5170-walk/frames/view-17.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 23.24,
+      "previous": "view-16",
+      "next": "view-18",
+      "map": {
+        "x": 69,
+        "y": 52
+      }
+    },
+    {
+      "id": "view-18",
+      "image": "/tours/video-5170-walk/frames/view-18.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 24.69,
+      "previous": "view-17",
+      "next": "view-19",
+      "map": {
+        "x": 58,
+        "y": 49
+      }
+    },
+    {
+      "id": "view-19",
+      "image": "/tours/video-5170-walk/frames/view-19.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 26.14,
+      "previous": "view-18",
+      "next": "view-20",
+      "map": {
+        "x": 47,
+        "y": 53
+      }
+    },
+    {
+      "id": "view-20",
+      "image": "/tours/video-5170-walk/frames/view-20.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 27.6,
+      "previous": "view-19",
+      "next": "view-21",
+      "map": {
+        "x": 38,
+        "y": 59
+      }
+    },
+    {
+      "id": "view-21",
+      "image": "/tours/video-5170-walk/frames/view-21.webp",
+      "area": "Main living area",
+      "capturedAtSeconds": 29.05,
+      "previous": "view-20",
+      "next": "view-22",
+      "map": {
+        "x": 31,
+        "y": 66
+      }
+    },
+    {
+      "id": "view-22",
+      "image": "/tours/video-5170-walk/frames/view-22.webp",
+      "area": "Entrance hall",
+      "capturedAtSeconds": 30.5,
+      "previous": "view-21",
+      "next": "view-23",
+      "map": {
+        "x": 27,
+        "y": 72
+      }
+    },
+    {
+      "id": "view-23",
+      "image": "/tours/video-5170-walk/frames/view-23.webp",
+      "area": "Entrance hall",
+      "capturedAtSeconds": 31.96,
+      "previous": "view-22",
+      "next": "view-24",
+      "map": {
+        "x": 23,
+        "y": 78
+      }
+    },
+    {
+      "id": "view-24",
+      "image": "/tours/video-5170-walk/frames/view-24.webp",
+      "area": "Entrance hall",
+      "capturedAtSeconds": 33.41,
+      "previous": "view-23",
+      "next": null,
+      "map": {
+        "x": 20,
+        "y": 84
+      }
+    }
+  ]
+}

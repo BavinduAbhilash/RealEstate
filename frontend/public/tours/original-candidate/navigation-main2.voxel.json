@@ -1,0 +1,37 @@
+{
+  "version": "1.1",
+  "asset": {
+    "generator": "splat-transform v3.2.0"
+  },
+  "gridBounds": {
+    "min": [
+      2.3999999999999986,
+      -2.3999999999999995,
+      -3.6
+    ],
+    "max": [
+      6.399999999999999,
+      4.000000000000001,
+      4.4
+    ]
+  },
+  "sceneBounds": {
+    "min": [
+      -13.620815587726971,
+      -6.188100647957633,
+      -7.4464825462855675
+    ],
+    "max": [
+      11.388621421601623,
+      9.08730293859181,
+      14.559219976216234
+    ]
+  },
+  "voxelResolution": 0.1,
+  "leafSize": 4,
+  "treeDepth": 5,
+  "numInteriorNodes": 240,
+  "numMixedLeaves": 535,
+  "nodeCount": 1568,
+  "leafDataCount": 1070
+}

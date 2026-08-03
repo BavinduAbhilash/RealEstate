@@ -5,6 +5,7 @@
 
 export type PropertyType = 'House' | 'Apartment' | 'Land' | 'Commercial';
 export type ListingStatus = 'Pending' | 'Approved' | 'Rejected' | 'Live';
+export type WalkTourStatus = 'processing' | 'ready' | 'quality_failed';
 export type LeadStatus = 'New' | 'Contacted' | 'Visit Scheduled' | 'Closed' | 'Spam';
 export type TourJobStatus = 'Video Uploaded' | 'Quality Checking' | 'Payment Required' | 'Payment Successful' | 'Queued for Reconstruction' | 'Creating 3D Model' | 'Generating Walking Points' | 'Creating Room Labels' | 'Ready for Preview' | 'Published' | 'Failed';
 export type PaymentPurpose = 'AI Tour Generation' | 'Verified Listing Badge' | 'Featured Listing Upgrade' | 'Owner Premium Subscription';
@@ -45,7 +46,17 @@ export interface PropertyListing {
   images: string[];
   videoUrl?: string;
   walkTourEnabled: boolean;
+  walkTourStatus?: WalkTourStatus;
+  walkTourQualityScore?: number;
+  walkTourVerifiedAreas?: number;
+  walkTourExpectedAreas?: number;
+  walkTourQualityNote?: string;
   walkTourUrl?: string;
+  walkTourModelUrl?: string;
+  walkTourCollisionUrl?: string;
+  walkTourSettingsUrl?: string;
+  walkTourPosterUrl?: string;
+  walkTourManifestUrl?: string;
   verifiedOwner: boolean;
   trustScore: number;
   documents: VerificationDocs;

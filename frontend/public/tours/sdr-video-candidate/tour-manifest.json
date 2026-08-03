@@ -1,0 +1,33 @@
+{
+  "version": 1,
+  "generatedAt": "2026-08-03T12:19:49.2049434Z",
+  "startCameraIndex": 159,
+  "cameraPoseCount": 290,
+  "qualityReview": {
+    "passed": false,
+    "score": 41,
+    "expectedAreas": 2,
+    "verifiedAreas": 0,
+    "reason": "Separate room missing; recognizable quality and automatic geometry collision failed."
+  },
+  "assets": {
+    "gaussianSplat": {
+      "path": "scene-filtered.ply",
+      "bytes": 72740179
+    },
+    "collision": {
+      "path": "walkable.glb",
+      "bytes": 1112,
+      "mode": "bounded-comparison-floor",
+      "geometryVerified": false
+    },
+    "settings": {
+      "path": "settings.json",
+      "bytes": 1189
+    },
+    "poster": {
+      "path": "cover.webp",
+      "bytes": 293282
+    }
+  }
+}

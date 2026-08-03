@@ -4,10 +4,13 @@ import {
   ShieldAlert, Eye, MessageSquare, Plus, Check, Play, Upload, Star, 
   MapPin, CheckSquare, Sparkles, CreditCard, AlertTriangle, RefreshCw
 } from 'lucide-react';
-import { PropertyListing, Lead, LeadStatus, TourJobStatus, AppLanguage } from '../types';
+import { PropertyListing, Lead, LeadStatus, TourJobStatus, AppLanguage, WalkTourStatus } from '../types';
 
 // Let's format Sri Lankan Rupees (LKR) beautifully
 export function formatLKR(amount: number): string {
+  if (amount <= 0) {
+    return 'Price on request';
+  }
   if (amount >= 10000000) {
     return `Rs. ${(amount / 10000000).toFixed(1)} Crores (LKR)`;
   }
@@ -44,7 +47,16 @@ export const TrustBadge: React.FC<{ score: number }> = ({ score }) => {
 };
 
 // 3. AIWalkableTourBadge
-export const AIWalkableTourBadge: React.FC = () => {
+export const AIWalkableTourBadge: React.FC<{ status?: WalkTourStatus }> = ({ status }) => {
+  if (status === 'quality_failed') {
+    return (
+      <div className="inline-flex items-center gap-1 bg-amber-500 text-slate-950 px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">
+        <AlertTriangle className="h-3 w-3" />
+        <span>Failed 3D review</span>
+      </div>
+    );
+  }
+
   return (
     <div className="inline-flex items-center gap-1 bg-teal-600 text-white px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">
       <Sparkles className="h-3 w-3 animate-pulse" />
