@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "analytics-service",
+  "api": "owner_listing_analytics",
+  "layers": {
+    "transport": "internal/api/owner_listing_analytics",
+    "logic": "internal/logic/owner_listing_analytics",
+    "data": "internal/db/queries/owner_listing_analytics"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service analytics-service -API owner_listing_analytics -Destination <path>"
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "lead-service",
+  "api": "public_leads",
+  "layers": {
+    "transport": "internal/api/public_leads",
+    "logic": "internal/logic/public_leads",
+    "data": "internal/db/queries/public_leads"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service lead-service -API public_leads -Destination <path>"
+}

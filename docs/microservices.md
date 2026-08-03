@@ -1,6 +1,6 @@
 # Microservices
 
-Each service owns its database, code, migrations, and deployment configuration. Internal APIs should expose service-owned capabilities instead of allowing direct database access from other services.
+Each service owns its schema contract, runtime code, and deployment configuration. Internal APIs expose service-owned capabilities instead of allowing direct database access from other services. Physical migration files are centrally ordered at repository root so deployment has one lock, ledger, checksum stream, and rollback sequence.
 
 | Service | Main Responsibility | Owns PostgreSQL DB | Firebase Dependency |
 | --- | --- | --- | --- |
@@ -40,3 +40,4 @@ Use events for long-running workflows:
 
 Only the owning service writes its own database. Other services store UUID references but do not create foreign keys across services. Cross-service consistency is achieved through APIs, events, idempotency keys, retries, and reconciliation jobs.
 
+All schemas are changed through paired files in root `migrations/`. Service folders must not contain migration directories or SQL migration snapshots; architecture tests enforce this separation.

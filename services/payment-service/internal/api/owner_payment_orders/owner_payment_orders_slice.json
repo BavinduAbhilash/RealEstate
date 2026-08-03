@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "payment-service",
+  "api": "owner_payment_orders",
+  "layers": {
+    "transport": "internal/api/owner_payment_orders",
+    "logic": "internal/logic/owner_payment_orders",
+    "data": "internal/db/queries/owner_payment_orders"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service payment-service -API owner_payment_orders -Destination <path>"
+}

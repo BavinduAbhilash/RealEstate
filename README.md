@@ -169,7 +169,7 @@ Useful local URLs:
 
 ## Current MVP Scope
 
-The backend includes service processes with named `api/<task>/{dto,handlers,routes} -> logic -> db` boundaries, a catalog-driven gateway, schema-per-domain root migrations, provider interfaces, mock provider implementations, Firebase rules, storage rules, event catalog, and frontend route shells. Real vendor integrations are intentionally placeholders until credentials and contracts are chosen.
+The backend includes API-named, exportable `api/<name> -> logic/<name> -> db/queries/<name>` slices, a catalog-driven gateway, repository-root-only schema migrations, provider interfaces, mock provider implementations, Firebase rules, storage rules, event catalog, and frontend route shells. Architecture tests reject generic source filenames and any migration directory under a service. Real vendor integrations are intentionally placeholders until credentials and contracts are chosen.
 
 Local mock auth tokens:
 

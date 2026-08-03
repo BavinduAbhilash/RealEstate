@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "listing-service",
+  "api": "public_listings",
+  "layers": {
+    "transport": "internal/api/public_listings",
+    "logic": "internal/logic/public_listings",
+    "data": "internal/db/queries/public_listings"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service listing-service -API public_listings -Destination <path>"
+}

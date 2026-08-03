@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "walking-point-service",
+  "api": "owner_tour_graph",
+  "layers": {
+    "transport": "internal/api/owner_tour_graph",
+    "logic": "internal/logic/owner_tour_graph",
+    "data": "internal/db/queries/owner_tour_graph"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service walking-point-service -API owner_tour_graph -Destination <path>"
+}

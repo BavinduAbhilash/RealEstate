@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "api-gateway",
+  "api": "owner_payments_tours",
+  "layers": {
+    "transport": "internal/api/owner_payments_tours",
+    "logic": "internal/logic/owner_payments_tours",
+    "data": "internal/db/queries/owner_payments_tours"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service api-gateway -API owner_payments_tours -Destination <path>"
+}

@@ -161,22 +161,22 @@ Name a task after one business capability, such as `owner_listing_reviews` or `p
 
 ```text
 internal/api/<named-task>/
-  dto/requests.go          # allowlisted wire input; no persistence structs
-  dto/responses.go         # public wire output; no private columns
-  handlers/handlers.go     # decode, validate, call logic, map errors
-  routes/routes.go         # method/path/auth/traffic/limits/cache/idempotency
+  <named-task>_slice.json  # exact transport/logic/data export identity
+  dto/<named-task>_requests.go
+  dto/<named-task>_responses.go
+  handlers/<named-task>_handlers.go
+  routes/<named-task>_routes.go
         |
         v
-internal/logic/<use-case>/
-  models.go                # domain models and commands
-  ports.go                 # persistence/provider interfaces
-  service.go               # authorization and business rules
+internal/logic/<named-task>/
+  <named-task>_logic.go    # use case and API-owned persistence boundary
         |
         v
-internal/db/queries/<area>/
-  models.go                # scan/write records local to the adapter
-  postgres.go              # parameterized SQL implementing a logic port
+internal/db/queries/<named-task>/
+  <named-task>_postgres_queries.go
 ```
+
+The same API name is mandatory in all three layers and as the prefix of every source/manifest filename in the slice. Generic basenames such as `main.go`, `service.go`, `models.go`, `handlers.go`, `routes.go`, and `postgres.go` are rejected by architecture tests. A gateway or service may have custom-named composition and shared-policy packages, but those cannot contain a task's business handlers in place of its API package.
 
 The API layer may import logic contracts, but never `internal/db`, SQL drivers, or `database/sql`. Logic does not know HTTP status codes. Database adapters do not accept HTTP DTOs. Background work follows `logic/workers -> logic ports -> db`; no API request runs AI, reconstruction, large media processing, or notification fan-out inline. `tests/architecture/service_layout_test.go` enforces the task folders and direction for the current services.
 
@@ -188,7 +188,7 @@ Health endpoints are a deliberate operational exception. Liveness stays transpor
 2. Add `dto`, `handlers`, and `routes` under one named task. Use strict decoding, field allowlists, normalized validation, and capped collection/page sizes.
 3. Add a logic command/query, object-scope authorization, explicit ports, typed domain errors, and tests that do not require HTTP or PostgreSQL.
 4. Add a parameterized database adapter. Bound every query, transaction, lock, result set, and connection wait. Use the primary for invariant-bearing writes and a replica/projection only where stale reads are safe.
-5. For a schema change, add one paired root migration with the next sequence, a reversible down path, ownership comments, and indexes matching real filters/order. Rehearse large changes and never edit an applied migration; the checksum ledger will reject it.
+5. For a schema change, add one paired repository-root migration with the next sequence, a reversible down path, ownership comments, and indexes matching real filters/order. Migration directories and SQL migration files under `services/` are prohibited. Rehearse large changes and never edit an applied migration; the checksum ledger will reject it.
 6. Classify the route in the executable catalog and `capacity.json`: deadline, maximum body, per-client quota, process concurrency, cache policy, sustained/peak target, and idempotency decision are mandatory—not defaults left to inference.
 7. Require a high-entropy idempotency key for retryable mutations and atomically persist intent/result. For webhooks, authenticate the raw body, enforce a replay window, deduplicate the provider event durably, commit before acknowledgement, and enqueue follow-up work.
 8. Emit stable-route request metrics, traces, structured audit events, dependency duration, quota/concurrency rejection, and business outcome metrics. Never label telemetry with raw IDs, paths, bodies, tokens, or secrets.
@@ -214,7 +214,7 @@ This matrix is an engineering baseline, not a claim of certification or universa
 
 ## Standards used
 
-- [OpenAPI 3.1](https://spec.openapis.org/oas/v3.1.1.html) for machine-readable inventory.
+- [OpenAPI 3.1.1](https://spec.openapis.org/oas/v3.1.1.html) for the machine-readable inventory. OpenAPI 3.2 is newer, but this repository stays on the mature 3.1 line until its validator and client toolchain are certified together.
 - [RFC 9110](https://www.rfc-editor.org/rfc/rfc9110.html) and [RFC 9111](https://www.rfc-editor.org/rfc/rfc9111.html) for HTTP semantics and caching.
 - [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457.html) as the future problem-details direction; v1 retains its existing envelope.
 - The active [IETF HTTPAPI RateLimit draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/) for `RateLimit` hints, with `Retry-After` as the interoperable rejection instruction. The draft is not represented as a finalized RFC.

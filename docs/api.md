@@ -2,6 +2,8 @@
 
 The canonical external contract is [`contracts/http/openapi.yaml`](../contracts/http/openapi.yaml). It contains every one of the 63 routes currently registered by the API gateway. Tests parse the YAML and compare method, path, stable route name, owning service, auth mode, and traffic class with the executable catalog.
 
+Implementation is organized as extractable API-named slices. Each API has matching `internal/api/<name>`, `internal/logic/<name>`, and `internal/db/queries/<name>` paths plus `<name>_slice.json`. Use `scripts/export-api-slice.ps1` to export one slice and its local compile-time dependency closure.
+
 ## Code layout
 
 ```text

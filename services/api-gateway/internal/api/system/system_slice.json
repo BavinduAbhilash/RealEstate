@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "api-gateway",
+  "api": "system",
+  "layers": {
+    "transport": "internal/api/system",
+    "logic": "internal/logic/system",
+    "data": "internal/db/queries/system"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service api-gateway -API system -Destination <path>"
+}

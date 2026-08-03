@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "admin-service",
+  "api": "admin_payments",
+  "layers": {
+    "transport": "internal/api/admin_payments",
+    "logic": "internal/logic/admin_payments",
+    "data": "internal/db/queries/admin_payments"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service admin-service -API admin_payments -Destination <path>"
+}

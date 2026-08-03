@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "analytics-service",
+  "api": "admin_analytics_overview",
+  "layers": {
+    "transport": "internal/api/admin_analytics_overview",
+    "logic": "internal/logic/admin_analytics_overview",
+    "data": "internal/db/queries/admin_analytics_overview"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service analytics-service -API admin_analytics_overview -Destination <path>"
+}

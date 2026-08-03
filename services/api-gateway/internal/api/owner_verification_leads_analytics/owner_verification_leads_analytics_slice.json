@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "api-gateway",
+  "api": "owner_verification_leads_analytics",
+  "layers": {
+    "transport": "internal/api/owner_verification_leads_analytics",
+    "logic": "internal/logic/owner_verification_leads_analytics",
+    "data": "internal/db/queries/owner_verification_leads_analytics"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service api-gateway -API owner_verification_leads_analytics -Destination <path>"
+}
