@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "admin-service",
+  "api": "admin_tour_jobs",
+  "layers": {
+    "transport": "internal/api/admin_tour_jobs",
+    "logic": "internal/logic/admin_tour_jobs",
+    "data": "internal/db/queries/admin_tour_jobs"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service admin-service -API admin_tour_jobs -Destination <path>"
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "user-service",
+  "api": "owner_profiles",
+  "layers": {
+    "transport": "internal/api/owner_profiles",
+    "logic": "internal/logic/owner_profiles",
+    "data": "internal/db/queries/owner_profiles"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service user-service -API owner_profiles -Destination <path>"
+}

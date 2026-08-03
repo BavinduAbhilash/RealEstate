@@ -67,7 +67,7 @@ export function LandingPage({
             <div className="we-eyebrow"><Sparkles size={14} /> Sri Lanka&apos;s first walkable property marketplace</div>
             <h1>{headline}</h1>
             <p className="we-hero-copy">
-              Explore verified properties through immersive AI tours, compare the facts that matter, and connect directly—without broker pressure or hidden commissions.
+              Explore verified properties through immersive AI tours, compare the facts that matter, and connect directly without broker pressure or hidden commissions.
             </p>
             <div className="we-hero-actions">
               <button className="we-primary-button we-hero-primary" onClick={onNavigateToSearch}>
@@ -117,7 +117,7 @@ export function LandingPage({
             <span className="we-section-kicker">Start with your goal</span>
             <h2>A shorter path to the right property.</h2>
           </div>
-          <p>Clear choices, useful filters, and the full property story—before anyone asks for your phone number.</p>
+          <p>Clear choices, useful filters, and the full property story before anyone asks for your phone number.</p>
         </header>
         <div className="we-discovery-grid">
           {discoveryPaths.map(({ label, detail, icon: Icon }, index) => (
@@ -189,7 +189,7 @@ export function LandingPage({
       <section className="we-landing-section we-saving-section">
         <div className="we-saving-copy">
           <span className="we-section-kicker">See the difference</span>
-          <h2>Keep the value in your property—not in a commission.</h2>
+          <h2>Keep your property value instead of losing it to commission.</h2>
           <p>{t.savingCalculatorSub} Move the price to see what a typical 3% broker fee can cost.</p>
           <div className="we-saving-points">
             <span><Check size={15} /> One transparent platform fee</span>
@@ -274,7 +274,7 @@ export function LandingPage({
         <div>
           <span className="we-section-kicker">Your next move</span>
           <h2>Ready to walk into what&apos;s next?</h2>
-          <p>Discover a property worth visiting—or give buyers a better way to experience yours.</p>
+          <p>Discover a property worth visiting, or give buyers a better way to experience yours.</p>
         </div>
         <div className="we-final-actions">
           <button className="we-final-primary" onClick={onNavigateToSearch}>Find a property <Search size={15} /></button>

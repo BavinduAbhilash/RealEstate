@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "verification-service",
+  "api": "owner_verification",
+  "layers": {
+    "transport": "internal/api/owner_verification",
+    "logic": "internal/logic/owner_verification",
+    "data": "internal/db/queries/owner_verification"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service verification-service -API owner_verification -Destination <path>"
+}

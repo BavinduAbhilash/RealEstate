@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "api-gateway",
+  "api": "payment_webhooks",
+  "layers": {
+    "transport": "internal/api/payment_webhooks",
+    "logic": "internal/logic/payment_webhooks",
+    "data": "internal/db/queries/payment_webhooks"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service api-gateway -API payment_webhooks -Destination <path>"
+}

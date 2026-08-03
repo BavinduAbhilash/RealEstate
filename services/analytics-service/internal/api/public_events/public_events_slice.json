@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "analytics-service",
+  "api": "public_events",
+  "layers": {
+    "transport": "internal/api/public_events",
+    "logic": "internal/logic/public_events",
+    "data": "internal/db/queries/public_events"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service analytics-service -API public_events -Destination <path>"
+}

@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "admin-service",
+  "api": "admin_audit_logs",
+  "layers": {
+    "transport": "internal/api/admin_audit_logs",
+    "logic": "internal/logic/admin_audit_logs",
+    "data": "internal/db/queries/admin_audit_logs"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service admin-service -API admin_audit_logs -Destination <path>"
+}

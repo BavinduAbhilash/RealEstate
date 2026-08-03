@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "search-service",
+  "api": "public_listing_search",
+  "layers": {
+    "transport": "internal/api/public_listing_search",
+    "logic": "internal/logic/public_listing_search",
+    "data": "internal/db/queries/public_listing_search"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service search-service -API public_listing_search -Destination <path>"
+}

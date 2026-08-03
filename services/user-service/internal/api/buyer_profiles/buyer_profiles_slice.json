@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "user-service",
+  "api": "buyer_profiles",
+  "layers": {
+    "transport": "internal/api/buyer_profiles",
+    "logic": "internal/logic/buyer_profiles",
+    "data": "internal/db/queries/buyer_profiles"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service user-service -API buyer_profiles -Destination <path>"
+}

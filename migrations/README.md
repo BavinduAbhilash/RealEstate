@@ -7,7 +7,7 @@ This directory is the only executable schema source for the current deployment m
 1. Paired files in this directory define the deployed schema.
 2. Repository code must follow those migrations.
 3. `docs/database.md` explains ownership and cross-service boundaries.
-4. `services/*/migrations/0001_init.sql` are legacy extraction snapshots. They are not applied by local or production automation and must not override this stream.
+4. Migration directories and SQL migration snapshots below `services/` are prohibited and rejected by architecture tests.
 
 ## File contract
 

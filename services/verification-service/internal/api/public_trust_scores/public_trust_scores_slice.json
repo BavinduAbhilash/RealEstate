@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "verification-service",
+  "api": "public_trust_scores",
+  "layers": {
+    "transport": "internal/api/public_trust_scores",
+    "logic": "internal/logic/public_trust_scores",
+    "data": "internal/db/queries/public_trust_scores"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service verification-service -API public_trust_scores -Destination <path>"
+}

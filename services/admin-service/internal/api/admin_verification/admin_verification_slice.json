@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "admin-service",
+  "api": "admin_verification",
+  "layers": {
+    "transport": "internal/api/admin_verification",
+    "logic": "internal/logic/admin_verification",
+    "data": "internal/db/queries/admin_verification"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service admin-service -API admin_verification -Destination <path>"
+}

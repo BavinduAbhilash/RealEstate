@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "media-service",
+  "api": "upload_sessions",
+  "layers": {
+    "transport": "internal/api/upload_sessions",
+    "logic": "internal/logic/upload_sessions",
+    "data": "internal/db/queries/upload_sessions"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service media-service -API upload_sessions -Destination <path>"
+}

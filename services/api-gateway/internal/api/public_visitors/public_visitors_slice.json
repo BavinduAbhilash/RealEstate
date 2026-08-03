@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "service": "api-gateway",
+  "api": "public_visitors",
+  "layers": {
+    "transport": "internal/api/public_visitors",
+    "logic": "internal/logic/public_visitors",
+    "data": "internal/db/queries/public_visitors"
+  },
+  "export": "scripts/export-api-slice.ps1 -Service api-gateway -API public_visitors -Destination <path>"
+}
