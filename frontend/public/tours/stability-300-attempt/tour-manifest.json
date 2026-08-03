@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "generatedAt": "2026-08-03T13:37:55.1554871Z",
+  "startCameraIndex": 86,
+  "cameraPoseCount": 157,
+  "assets": {
+    "gaussianSplat": {
+      "path": "scene-filtered.ply",
+      "bytes": 68257827
+    },
+    "collision": {
+      "path": "navigation.voxel.json",
+      "bytes": 636
+    },
+    "collisionBinary": {
+      "path": "navigation.voxel.bin",
+      "bytes": 0
+    },
+    "settings": {
+      "path": "settings.json",
+      "bytes": 1191
+    },
+    "poster": {
+      "path": "cover.webp",
+      "bytes": 350350
+    }
+  }
+}

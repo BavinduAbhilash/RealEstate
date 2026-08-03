@@ -280,7 +280,7 @@ export default function App() {
         {activeRoute === 'home' && (
           <LandingPage 
             currentLang={currentLang}
-            featuredListings={listings}
+            featuredListings={listings.filter(listing => listing.status === 'Live')}
             onNavigateToSearch={() => setActiveRoute('search')}
             onNavigateToDetails={(id) => {
               setSelectedPropertyId(id);
@@ -302,7 +302,7 @@ export default function App() {
         {activeRoute === 'search' && (
           <SearchPage 
             currentLang={currentLang}
-            listings={listings}
+            listings={listings.filter(listing => listing.status === 'Live')}
             onNavigateToDetails={(id) => {
               setSelectedPropertyId(id);
               setActiveRoute('details');

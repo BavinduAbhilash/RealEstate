@@ -31,14 +31,34 @@ import type {
 
 type PublicRoute = 'home' | 'search' | 'details' | 'tour' | 'pricing' | 'owner_dashboard';
 
+const publicRoutes: PublicRoute[] = ['home', 'search', 'details', 'tour', 'pricing', 'owner_dashboard'];
+
+function readPublicLocation(): { route: PublicRoute; propertyId: string } {
+  const params = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+  const requestedRoute = params.get('view') as PublicRoute | null;
+  return {
+    route: requestedRoute && publicRoutes.includes(requestedRoute) ? requestedRoute : 'home',
+    propertyId: params.get('property') || 'prop-1'
+  };
+}
+
+function writePublicLocation(route: PublicRoute, propertyId: string) {
+  const params = new URLSearchParams({ view: route });
+  if (route === 'details' || route === 'tour') {
+    params.set('property', propertyId);
+  }
+  window.history.pushState({}, '', `${window.location.pathname}${window.location.search}#${params.toString()}`);
+}
+
 export default function PublicApp() {
+  const [initialLocation] = useState(readPublicLocation);
   const [listings, setListings] = useState<PropertyListing[]>(mockListings);
   const [tourJobs, setTourJobs] = useState<TourJob[]>(mockTourJobs);
   const [leads, setLeads] = useState<Lead[]>(mockLeads);
   const [payments, setPayments] = useState<PlatformPayment[]>(mockPayments);
   const [currentLang, setCurrentLang] = useState<AppLanguage>('en');
-  const [activeRoute, setActiveRoute] = useState<PublicRoute>('home');
-  const [selectedPropertyId, setSelectedPropertyId] = useState('prop-1');
+  const [activeRoute, setActiveRoute] = useState<PublicRoute>(initialLocation.route);
+  const [selectedPropertyId, setSelectedPropertyId] = useState(initialLocation.propertyId);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isBooting, setIsBooting] = useState(true);
 
@@ -55,22 +75,40 @@ export default function PublicApp() {
     }
   }, [activeRoute]);
 
+  useEffect(() => {
+    const handleHistoryNavigation = () => {
+      const location = readPublicLocation();
+      setActiveRoute(location.route);
+      setSelectedPropertyId(location.propertyId);
+      setMobileMenuOpen(false);
+    };
+    window.addEventListener('popstate', handleHistoryNavigation);
+    return () => window.removeEventListener('popstate', handleHistoryNavigation);
+  }, []);
+
   const navigate = (route: PublicRoute) => {
     setActiveRoute(route);
     setMobileMenuOpen(false);
+    writePublicLocation(route, selectedPropertyId);
   };
 
   const openProperty = (id: string) => {
     setSelectedPropertyId(id);
-    navigate('details');
+    setActiveRoute('details');
+    setMobileMenuOpen(false);
+    writePublicLocation('details', id);
   };
 
   const openTour = (tourId: string) => {
     const tourProperty = listings.find(listing => listing.walkTourUrl === tourId);
     if (tourProperty) {
       setSelectedPropertyId(tourProperty.id);
+      writePublicLocation('tour', tourProperty.id);
+    } else {
+      writePublicLocation('tour', selectedPropertyId);
     }
-    navigate('tour');
+    setActiveRoute('tour');
+    setMobileMenuOpen(false);
   };
 
   const handleAddListing = (newListing: PropertyListing) => {
@@ -235,7 +273,7 @@ export default function PublicApp() {
           {activeRoute === 'home' && (
             <LandingPage
               currentLang={currentLang}
-              featuredListings={listings}
+              featuredListings={listings.filter(listing => listing.status === 'Live')}
               onNavigateToSearch={() => navigate('search')}
               onNavigateToDetails={openProperty}
               onNavigateToListProperty={() => navigate('owner_dashboard')}
@@ -247,7 +285,7 @@ export default function PublicApp() {
           {activeRoute === 'search' && (
             <SearchPage
               currentLang={currentLang}
-              listings={listings}
+              listings={listings.filter(listing => listing.status === 'Live')}
               onNavigateToDetails={openProperty}
               onNavigateToTour={openTour}
             />
@@ -257,7 +295,7 @@ export default function PublicApp() {
             <DetailsPage
               currentLang={currentLang}
               property={selectedProperty}
-              allProperties={listings}
+              allProperties={listings.filter(listing => listing.status === 'Live')}
               onNavigateBack={() => navigate('search')}
               onNavigateToTour={openTour}
               onNavigateToDetails={openProperty}
