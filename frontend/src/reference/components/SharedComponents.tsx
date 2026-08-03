@@ -60,7 +60,7 @@ export const AIWalkableTourBadge: React.FC<{ status?: WalkTourStatus; localVideo
   return (
     <div className="inline-flex items-center gap-1 bg-teal-600 text-white px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider">
       <Sparkles className="h-3 w-3 animate-pulse" />
-      <span>{localVideoModel ? 'Source Street View' : 'AI Tour'}</span>
+      <span>{localVideoModel ? 'AI 360° Tour' : 'AI Tour'}</span>
     </div>
   );
 };

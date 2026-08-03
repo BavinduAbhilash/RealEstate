@@ -143,10 +143,13 @@ $nodes = for ($index = 0; $index -lt $StreetViewpointCount; $index++) {
     }
 }
 
+# Stage 1 produces auditable source evidence only. The active tour-manifest.json
+# is assembled after ChatGPT completes and reviews the spherical panorama nodes;
+# do not let a source extraction overwrite that generative manifest.
 $manifest = [ordered]@{
     version = 4
-    title = 'Private source-image Street View walk'
-    mode = 'source-streetview'
+    title = 'Private source-image evidence path'
+    mode = 'source-evidence'
     viewpointCount = $StreetViewpointCount
     durationSeconds = $DurationSeconds
     cover = '/tours/video-5170-walk/cover.webp'
@@ -160,7 +163,7 @@ $manifest = [ordered]@{
     nodes = $nodes
 }
 
-$manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $outputPath 'tour-manifest.json') -Encoding utf8
+$manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $outputPath 'source-evidence.json') -Encoding utf8
 
 [ordered]@{
     outputDirectory = $outputPath
@@ -168,5 +171,6 @@ $manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath (Join-Path $outpu
     streetViewpointCount = $streetFrames.Count
     guidedWalkBytes = (Get-Item -LiteralPath (Join-Path $outputPath 'guided-walk.mp4')).Length
     coverSourceFrame = $frames[$coverFrameIndex].Name
+    sourceEvidenceManifest = 'source-evidence.json'
     locationMetadataRemoved = $true
 } | ConvertTo-Json
