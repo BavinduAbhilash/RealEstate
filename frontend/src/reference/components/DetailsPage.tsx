@@ -210,7 +210,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
             <div className="bg-linear-to-tr from-teal-900 to-indigo-950 text-white p-6 rounded-2xl border border-teal-800 flex flex-col sm:flex-row justify-between items-center gap-6 shadow-md">
               <div className="space-y-2 text-center sm:text-left">
                 <div className={`inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider ${property.walkTourStatus === 'quality_failed' ? 'bg-amber-400 text-slate-950' : 'bg-teal-800 text-teal-200'}`}>
-                  <Sparkles className="h-3 w-3" /> {property.walkTourStatus === 'quality_failed' ? 'Technical comparison · failed review' : property.walkTourManifestUrl ? 'Source-image path · no generated rooms' : 'Walkable 3D Tour Powered'}
+                  <Sparkles className="h-3 w-3" /> {property.walkTourStatus === 'quality_failed' ? 'Technical comparison · failed review' : property.walkTourManifestUrl ? 'Video-locked route · 18 stations' : 'Walkable 3D Tour Powered'}
                 </div>
                 <h3 className="text-md sm:text-lg font-display font-semibold">
                   {property.walkTourStatus === 'quality_failed' ? 'Inspect the failed reconstruction' : property.walkTourManifestUrl ? 'Walk through the AI-completed 360° home' : 'Take an indoor Street View Tour right now'}
@@ -219,7 +219,7 @@ export const DetailsPage: React.FC<DetailsPageProps> = ({
                   {property.walkTourStatus === 'quality_failed'
                     ? property.walkTourQualityNote || 'This scan is incomplete and is available only for technical comparison.'
                     : property.walkTourManifestUrl
-                      ? 'Drag to look in every direction, then click the floor markers or room map to move through the connected home.'
+                      ? 'Drag to look in every direction, then walk through 18 source-locked stations using floor markers, forward/back controls, or the topology map.'
                       : 'Walk virtually room-by-room and inspect the property before arranging an in-person visit.'}
                 </p>
               </div>

@@ -1,11 +1,18 @@
 {
-  "version": 5,
-  "title": "Private family home · AI-completed 360° Street View",
+  "version": 6,
+  "title": "Private family home · source-locked dense 360° Street View",
   "mode": "generative-360",
-  "startNode": "main-living",
+  "startNode": "entry",
   "cover": "/tours/video-5170-walk/cover.webp",
-  "disclosure": "The supplied phone video anchors the photographed architecture, room contents and connections. ChatGPT completed occluded and unrecorded directions to create full spherical views; those completed surfaces are visually inferred rather than survey measurements.",
-  "floorPlanConstraint": "The recorded topology is preserved: front vestibule connects to the main living area; the bedroom and corridor each connect directly to that main area. No generated destination changes those relationships.",
+  "disclosure": "The 35-second phone video is the sole geometry reference for this 18-station route. Every station links to its exact recorded evidence frame. ChatGPT completes only directions outside the camera view; no third-party reconstruction API is used.",
+  "floorPlanConstraint": "Observed route only: the front entry alcove opens through a half-wall into one long main room. One bedroom branches from the gridded-window wall and returns through the same door. A staircase rises along the main-room left wall, but the upper floor was not recorded. The far end connects through the real scalloped arch to one straight corridor. Corridor side rooms and spaces beyond the final doors were not entered and are deliberately non-navigable.",
+  "landmarks": [
+    {
+      "id": "recorded-stairs",
+      "label": "Recorded staircase · upper floor not captured",
+      "position": { "x": -0.72, "y": 1 }
+    }
+  ],
   "privacy": {
     "embeddedLocationRemoved": true,
     "exactAddressExposed": false,
@@ -14,49 +21,253 @@
   },
   "nodes": [
     {
-      "id": "front-vestibule",
-      "image": "/tours/video-5170-walk/panoramas/front-vestibule.webp",
-      "area": "Front vestibule",
-      "initialYaw": 1.4,
-      "sourceSupport": "Anchored to the recorded exterior glass/security door, adjacent window, built-in counter, half-wall and straight opening into the main room.",
+      "id": "entry",
+      "image": "/tours/video-5170-walk/panoramas-v2/entry.webp",
+      "area": "Entry · 01",
+      "initialYaw": 1.55,
+      "capturedAtSeconds": 1.74,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-007.webp",
+      "sourceSupport": "Frames 001–015 establish the exterior security door, adjacent counter/window, half-wall, square column and gray cabinet before the main room.",
+      "position": { "x": 0, "y": -6 },
+      "hotspots": [
+        { "target": "main-entry", "label": "Main-room entry", "yaw": 1.55, "pitch": -0.46, "direction": "forward" }
+      ]
+    },
+    {
+      "id": "main-entry",
+      "image": "/tours/video-5170-walk/panoramas-v2/main-entry.webp",
+      "area": "Main room · 02",
+      "initialYaw": 0,
+      "capturedAtSeconds": 4.94,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-018.webp",
+      "sourceSupport": "Frames 014–024 show the transition past the half-wall and gray cabinet into the first straight beam bay of the long main room.",
+      "position": { "x": 0, "y": -5 },
+      "hotspots": [
+        { "target": "main-front-1", "label": "Forward", "yaw": 0, "pitch": -0.46, "direction": "forward" },
+        { "target": "entry", "label": "Entry", "yaw": -2.6, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "main-front-1",
+      "image": "/tours/video-5170-walk/panoramas-v2/main-front.webp",
+      "area": "Main room · 03",
+      "initialYaw": 0.65,
+      "capturedAtSeconds": 6.1,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-022.webp",
+      "sourceSupport": "Frames 020–026 anchor the simple work tables, straight beams, carved door leaf, standing fan and worn tile.",
+      "position": { "x": 0, "y": -4 },
+      "hotspots": [
+        { "target": "main-front-2", "label": "Forward", "yaw": 1.05, "pitch": -0.46, "direction": "forward" },
+        { "target": "main-entry", "label": "Back", "yaw": -2.15, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "main-front-2",
+      "image": "/tours/video-5170-walk/panoramas-v2/main-front.webp",
+      "area": "Main room · 04",
+      "initialYaw": 1.05,
+      "capturedAtSeconds": 7.84,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-028.webp",
+      "sourceSupport": "Frames 026–032 continue along the same main-room bay toward the guitar bench and window-side bedroom junction.",
+      "position": { "x": 0, "y": -3 },
+      "hotspots": [
+        { "target": "main-middle", "label": "Window side", "yaw": 1.15, "pitch": -0.46, "direction": "forward" },
+        { "target": "main-front-1", "label": "Back", "yaw": -2.1, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "main-middle",
+      "image": "/tours/video-5170-walk/panoramas-v2/main-middle.webp",
+      "area": "Main room · 05",
+      "initialYaw": 0.8,
+      "capturedAtSeconds": 9.88,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-035.webp",
+      "sourceSupport": "Frames 032–042 lock the carved door, guitar bench, dark gridded windows and the ordinary rectangular bedroom doorway in their recorded order.",
+      "position": { "x": 0, "y": -2 },
+      "hotspots": [
+        { "target": "bedroom-junction", "label": "Bedroom junction", "yaw": 0.8, "pitch": -0.46, "direction": "forward" },
+        { "target": "main-front-2", "label": "Back", "yaw": -2.25, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "bedroom-junction",
+      "image": "/tours/video-5170-walk/panoramas-v2/bedroom-junction.webp",
+      "area": "Bedroom junction · 06",
+      "initialYaw": -0.55,
+      "capturedAtSeconds": 12.49,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-044.webp",
+      "sourceSupport": "Frames 039–050 prove that the bedroom is one side branch beside the gridded window; it is not a through-room or corridor.",
       "position": { "x": 0, "y": -1 },
       "hotspots": [
-        { "target": "main-living", "label": "Main living area", "yaw": 1.4, "pitch": -0.46 }
+        { "target": "main-return", "label": "Continue main room", "yaw": 2.55, "pitch": -0.46, "direction": "forward" },
+        { "target": "bedroom-threshold", "label": "Enter bedroom", "yaw": -0.55, "pitch": -0.46, "direction": "branch" },
+        { "target": "main-middle", "label": "Back", "yaw": -2.55, "pitch": -0.46, "direction": "back" }
       ]
     },
     {
-      "id": "main-living",
-      "image": "/tours/video-5170-walk/panoramas/main-living.webp",
-      "area": "Main living area",
+      "id": "bedroom-threshold",
+      "image": "/tours/video-5170-walk/panoramas-v2/bedroom-junction.webp",
+      "area": "Bedroom · 07",
+      "initialYaw": -0.55,
+      "capturedAtSeconds": 13.94,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-049.webp",
+      "sourceSupport": "Frames 046–051 cross the bedroom's only doorway and show both beds and the desk aligned lengthwise inside.",
+      "position": { "x": 1, "y": -1 },
+      "hotspots": [
+        { "target": "bedroom-center", "label": "Bedroom center", "yaw": -0.55, "pitch": -0.46, "direction": "forward" },
+        { "target": "bedroom-junction", "label": "Main room", "yaw": 2.55, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "bedroom-center",
+      "image": "/tours/video-5170-walk/panoramas-v2/bedroom-center.webp",
+      "area": "Bedroom · 08",
       "initialYaw": 0,
-      "sourceSupport": "Anchored to multiple recorded sweeps of the windows, tiled floor, tables, carved timber door, bedroom doorway and corridor transition.",
+      "capturedAtSeconds": 15.4,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-054.webp",
+      "sourceSupport": "Frames 052–058 anchor the two beds, mosquito nets, rack, desk, office chair and ceiling fan without adding a second exit.",
+      "position": { "x": 2, "y": -1 },
+      "hotspots": [
+        { "target": "bedroom-far", "label": "Far bedroom view", "yaw": 0, "pitch": -0.46, "direction": "forward" },
+        { "target": "bedroom-threshold", "label": "Bedroom door", "yaw": -2.15, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "bedroom-far",
+      "image": "/tours/video-5170-walk/panoramas-v2/bedroom-center.webp",
+      "area": "Bedroom · 09",
+      "initialYaw": -2.15,
+      "capturedAtSeconds": 16.85,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-059.webp",
+      "sourceSupport": "Frames 056–063 complete the recorded bedroom sweep and return toward the same single doorway.",
+      "position": { "x": 3, "y": -1 },
+      "hotspots": [
+        { "target": "bedroom-center", "label": "Back to bedroom door", "yaw": -2.15, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "main-return",
+      "image": "/tours/video-5170-walk/panoramas-v2/main-stairs.webp",
+      "area": "Main room · 10",
+      "initialYaw": -2.0,
+      "capturedAtSeconds": 18.88,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-066.webp",
+      "sourceSupport": "Frames 064–069 return through the same bedroom door and reveal the main room's real staircase beside the large gridded window.",
       "position": { "x": 0, "y": 0 },
       "hotspots": [
-        { "target": "front-vestibule", "label": "Front vestibule", "yaw": -1.4, "pitch": -0.46 },
-        { "target": "bedroom", "label": "Bedroom", "yaw": 0.92, "pitch": -0.45 },
-        { "target": "corridor", "label": "Interior corridor", "yaw": 0, "pitch": -0.43 }
+        { "target": "main-stairs", "label": "Stair side", "yaw": 0, "pitch": -0.46, "direction": "forward" },
+        { "target": "bedroom-junction", "label": "Bedroom junction", "yaw": 3.05, "pitch": -0.46, "direction": "back" }
       ]
     },
     {
-      "id": "bedroom",
-      "image": "/tours/video-5170-walk/panoramas/bedroom.webp",
-      "area": "Bedroom",
-      "initialYaw": -0.55,
-      "sourceSupport": "Anchored to the recorded two beds, mosquito net, desk, office chair, metal rack, ceiling fan and single doorway back to the main room.",
-      "position": { "x": 1, "y": 0 },
+      "id": "main-stairs",
+      "image": "/tours/video-5170-walk/panoramas-v2/main-stairs.webp",
+      "area": "Stair side · 11",
+      "initialYaw": -2,
+      "capturedAtSeconds": 20.05,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-070.webp",
+      "sourceSupport": "Frames 067–073 record one open staircase rising on the left of the large window. The unseen upper level is not made navigable.",
+      "position": { "x": 0, "y": 1 },
       "hotspots": [
-        { "target": "main-living", "label": "Main living area", "yaw": 1.48, "pitch": -0.46 }
+        { "target": "main-center-1", "label": "Main-room center", "yaw": 0, "pitch": -0.46, "direction": "forward" },
+        { "target": "main-return", "label": "Back", "yaw": 3.05, "pitch": -0.46, "direction": "back" }
       ]
     },
     {
-      "id": "corridor",
-      "image": "/tours/video-5170-walk/panoramas/corridor.webp",
-      "area": "Interior corridor",
+      "id": "main-center-1",
+      "image": "/tours/video-5170-walk/panoramas-v2/main-stairs.webp",
+      "area": "Main room · 12",
       "initialYaw": 0,
-      "sourceSupport": "Anchored to the recorded narrow passage, worn tile, dark door frames, carved timber door and observed doorway order.",
-      "position": { "x": -1, "y": 0 },
+      "capturedAtSeconds": 22.37,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-078.webp",
+      "sourceSupport": "Frames 073–082 move between the work tables along the same open main-room volume; no extra wall or central doorway is introduced.",
+      "position": { "x": 0, "y": 2 },
       "hotspots": [
-        { "target": "main-living", "label": "Main living area", "yaw": 3.04, "pitch": -0.44 }
+        { "target": "main-center-2", "label": "Forward", "yaw": 0, "pitch": -0.46, "direction": "forward" },
+        { "target": "main-stairs", "label": "Stair side", "yaw": 3.05, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "main-center-2",
+      "image": "/tours/video-5170-walk/panoramas-v2/main-stairs.webp",
+      "area": "Main room · 13",
+      "initialYaw": 0.1,
+      "capturedAtSeconds": 24.69,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-086.webp",
+      "sourceSupport": "Frames 082–090 continue past the central table grouping toward the far wall of the same rectangular room.",
+      "position": { "x": 0, "y": 3 },
+      "hotspots": [
+        { "target": "main-rear", "label": "Rear window side", "yaw": 0, "pitch": -0.46, "direction": "forward" },
+        { "target": "main-center-1", "label": "Back", "yaw": 3.05, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "main-rear",
+      "image": "/tours/video-5170-walk/panoramas-v2/arch-threshold.webp",
+      "area": "Main room · 14",
+      "initialYaw": -2.2,
+      "capturedAtSeconds": 27.89,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-097.webp",
+      "sourceSupport": "Frames 091–102 show the rear table/window side before the camera turns toward the genuine arched corridor opening.",
+      "position": { "x": 0, "y": 4 },
+      "hotspots": [
+        { "target": "arch-threshold", "label": "Arched opening", "yaw": 0, "pitch": -0.46, "direction": "forward" },
+        { "target": "main-center-2", "label": "Back", "yaw": 3.05, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "arch-threshold",
+      "image": "/tours/video-5170-walk/panoramas-v2/arch-threshold.webp",
+      "area": "Arch threshold · 15",
+      "initialYaw": 0,
+      "capturedAtSeconds": 30.21,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-105.webp",
+      "sourceSupport": "Frames 103–108 prove the shallow double-scalloped arch is the single connection from the main room into the straight corridor.",
+      "position": { "x": 0, "y": 5 },
+      "hotspots": [
+        { "target": "corridor-entry", "label": "Enter corridor", "yaw": 0, "pitch": -0.46, "direction": "forward" },
+        { "target": "main-rear", "label": "Main room", "yaw": 3.05, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "corridor-entry",
+      "image": "/tours/video-5170-walk/panoramas-v2/corridor-entry.webp",
+      "area": "Corridor · 16",
+      "initialYaw": 0,
+      "capturedAtSeconds": 31.67,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-110.webp",
+      "sourceSupport": "Frames 106–112 lock the corridor width, straight alignment and first dark side doorframes; unentered interiors remain unavailable.",
+      "position": { "x": 0, "y": 6 },
+      "hotspots": [
+        { "target": "corridor-middle", "label": "Corridor middle", "yaw": 0, "pitch": -0.46, "direction": "forward" },
+        { "target": "arch-threshold", "label": "Main-room arch", "yaw": 3.05, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "corridor-middle",
+      "image": "/tours/video-5170-walk/panoramas-v2/corridor-entry.webp",
+      "area": "Corridor · 17",
+      "initialYaw": 0.05,
+      "capturedAtSeconds": 33.13,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-115.webp",
+      "sourceSupport": "Frames 112–117 retain the observed left/right doorway order and approach to the carved brown door at the recorded endpoint.",
+      "position": { "x": 0, "y": 7 },
+      "hotspots": [
+        { "target": "corridor-end", "label": "Recorded endpoint", "yaw": 0, "pitch": -0.46, "direction": "forward" },
+        { "target": "corridor-entry", "label": "Back", "yaw": 3.05, "pitch": -0.46, "direction": "back" }
+      ]
+    },
+    {
+      "id": "corridor-end",
+      "image": "/tours/video-5170-walk/panoramas-v2/corridor-end.webp",
+      "area": "Corridor end · 18",
+      "initialYaw": 0,
+      "capturedAtSeconds": 34.57,
+      "recordedFrame": "/tours/video-5170-walk/street-frames/point-120.webp",
+      "sourceSupport": "Frames 117–120 end directly in front of the carved door and adjacent utility doorway. Nothing behind those thresholds is claimed or made walkable.",
+      "position": { "x": 0, "y": 8 },
+      "hotspots": [
+        { "target": "corridor-middle", "label": "Back through corridor", "yaw": 3.05, "pitch": -0.46, "direction": "back" }
       ]
     }
   ]
