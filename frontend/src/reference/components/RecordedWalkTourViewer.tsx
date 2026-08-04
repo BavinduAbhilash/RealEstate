@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ChevronLeft,
+  ChevronRight,
   Footprints,
   Info,
-  Map,
+  Map as MapIcon,
   Maximize2,
   Minimize2,
   MousePointer2,
@@ -22,6 +24,7 @@ interface PanoramaHotspot {
   label: string;
   yaw: number;
   pitch: number;
+  direction?: 'forward' | 'back' | 'branch';
 }
 
 interface PanoramaNode {
@@ -30,8 +33,16 @@ interface PanoramaNode {
   area: string;
   initialYaw: number;
   sourceSupport: string;
+  recordedFrame?: string;
+  capturedAtSeconds?: number;
   position: { x: number; y: number };
   hotspots: PanoramaHotspot[];
+}
+
+interface PanoramaLandmark {
+  id: string;
+  label: string;
+  position: { x: number; y: number };
 }
 
 interface Generative360Manifest {
@@ -42,6 +53,7 @@ interface Generative360Manifest {
   cover: string;
   disclosure: string;
   floorPlanConstraint: string;
+  landmarks?: PanoramaLandmark[];
   privacy: {
     embeddedLocationRemoved: boolean;
     exactAddressExposed: boolean;
@@ -265,7 +277,10 @@ function projectHotspot(hotspot: PanoramaHotspot, yaw: number, pitch: number, fo
   const x = cameraX / -cameraZ / (tangent * aspect);
   const y = cameraY / -cameraZ / tangent;
   if (Math.abs(x) > 1.25 || Math.abs(y) > 1.25) return null;
-  return { left: (x * 0.5 + 0.5) * 100, top: (0.5 - y * 0.5) * 100 };
+  return {
+    left: clamp((x * 0.5 + 0.5) * 100, 7, 93),
+    top: clamp((0.5 - y * 0.5) * 100, 16, 68)
+  };
 }
 
 export function RecordedWalkTourViewer({ property, onExitTour }: RecordedWalkTourViewerProps) {
@@ -334,6 +349,36 @@ export function RecordedWalkTourViewer({ property, onExitTour }: RecordedWalkTou
   useEffect(() => () => transitionTimersRef.current.forEach(timer => window.clearTimeout(timer)), []);
 
   const currentNode = useMemo(() => manifest?.nodes.find(node => node.id === currentNodeId) || null, [currentNodeId, manifest]);
+  const currentNodeIndex = useMemo(() => manifest?.nodes.findIndex(node => node.id === currentNodeId) ?? -1, [currentNodeId, manifest]);
+  const mapGeometry = useMemo(() => {
+    if (!manifest) return { nodes: new Map<string, { left: number; top: number }>(), edges: [] as Array<{ from: string; to: string }>, landmarks: [] as Array<PanoramaLandmark & { left: number; top: number }> };
+    const positions = [...manifest.nodes.map(node => node.position), ...(manifest.landmarks || []).map(landmark => landmark.position)];
+    const minX = Math.min(...positions.map(position => position.x));
+    const maxX = Math.max(...positions.map(position => position.x));
+    const minY = Math.min(...positions.map(position => position.y));
+    const maxY = Math.max(...positions.map(position => position.y));
+    const width = Math.max(1, maxX - minX);
+    const height = Math.max(1, maxY - minY);
+    const project = (position: { x: number; y: number }) => ({
+      left: 8 + ((position.x - minX) / width) * 84,
+      top: 8 + ((position.y - minY) / height) * 84
+    });
+    const nodes = new Map(manifest.nodes.map(node => [node.id, project(node.position)]));
+    const seen = new Set<string>();
+    const edges: Array<{ from: string; to: string }> = [];
+    manifest.nodes.forEach(node => node.hotspots.forEach(hotspot => {
+      const key = [node.id, hotspot.target].sort().join('|');
+      if (!seen.has(key) && nodes.has(hotspot.target)) {
+        seen.add(key);
+        edges.push({ from: node.id, to: hotspot.target });
+      }
+    }));
+    return {
+      nodes,
+      edges,
+      landmarks: (manifest.landmarks || []).map(landmark => ({ ...landmark, ...project(landmark.position) }))
+    };
+  }, [manifest]);
   const aspect = viewport.width / viewport.height;
 
   const navigateTo = useCallback((targetId: string) => {
@@ -408,8 +453,11 @@ export function RecordedWalkTourViewer({ property, onExitTour }: RecordedWalkTou
     return <div className="fixed inset-0 z-50 grid place-items-center bg-[#050912] text-white"><div className="text-center"><Footprints className="mx-auto h-10 w-10 animate-pulse text-[#f7ff00]" /><p className="mt-4 text-sm font-semibold">Building the 360° home view…</p></div></div>;
   }
 
+  const backwardHotspot = currentNode.hotspots.find(hotspot => hotspot.direction === 'back');
+  const forwardHotspot = currentNode.hotspots.find(hotspot => hotspot.direction === 'forward') || currentNode.hotspots.find(hotspot => hotspot.direction !== 'back');
+
   return (
-    <div ref={shellRef} data-testid="generative-360-viewer" data-current-node={currentNode.id} data-yaw={yaw.toFixed(4)} className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#04070d] text-white select-none">
+    <div ref={shellRef} data-testid="generative-360-viewer" data-current-node={currentNode.id} data-station-count={manifest.nodes.length} data-panorama-ready={isPanoramaReady ? 'true' : 'false'} data-yaw={yaw.toFixed(4)} className="fixed inset-0 z-50 flex flex-col overflow-hidden bg-[#04070d] text-white select-none">
       <header className="relative z-40 flex h-[66px] shrink-0 items-center justify-between border-b border-white/10 bg-[#07101f]/95 px-3 backdrop-blur-2xl sm:px-5">
         <div className="flex min-w-0 items-center gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#f7ff00]"><img src="/walkestate-mark.svg" alt="" className="h-6 w-6" /></span>
@@ -480,7 +528,7 @@ export function RecordedWalkTourViewer({ property, onExitTour }: RecordedWalkTou
 
         <div className="absolute left-3 top-3 z-20 rounded-xl border border-white/10 bg-black/60 px-3 py-2 backdrop-blur-md sm:left-5 sm:top-5">
           <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#f7ff00]">{currentNode.area}</span>
-          <span className="mt-1 flex items-center gap-1.5 text-[10px] text-white/55"><Move3d className="h-3 w-3" /> Drag to look 360°</span>
+          <span className="mt-1 flex items-center gap-1.5 text-[10px] text-white/55"><Move3d className="h-3 w-3" /> Station {currentNodeIndex + 1} of {manifest.nodes.length} · drag to look 360°</span>
         </div>
 
         <div className="absolute right-3 top-3 z-20 flex flex-col gap-2 sm:right-5 sm:top-5">
@@ -490,6 +538,11 @@ export function RecordedWalkTourViewer({ property, onExitTour }: RecordedWalkTou
         </div>
 
         <div className="absolute inset-x-3 bottom-3 z-20 mx-auto max-w-3xl rounded-2xl border border-white/10 bg-[#07101f]/86 p-3 shadow-2xl backdrop-blur-xl sm:inset-x-6 sm:bottom-5">
+          <div className="mb-2 grid grid-cols-[1fr_auto_1fr] items-center gap-2">
+            <button type="button" data-testid="pano-step-back" disabled={!backwardHotspot || isTransitioning} onClick={() => backwardHotspot && navigateTo(backwardHotspot.target)} className="flex min-w-0 items-center justify-center gap-1 rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.1em] text-white/70 transition hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-30"><ChevronLeft className="h-4 w-4" /><span className="truncate">{backwardHotspot?.label || 'Start'}</span></button>
+            <span className="rounded-lg bg-black/35 px-2 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-[#f7ff00]">Walk</span>
+            <button type="button" data-testid="pano-step-forward" disabled={!forwardHotspot || isTransitioning} onClick={() => forwardHotspot && navigateTo(forwardHotspot.target)} className="flex min-w-0 items-center justify-center gap-1 rounded-xl border border-[#f7ff00]/25 bg-[#f7ff00]/10 px-3 py-2 text-[10px] font-bold uppercase tracking-[0.1em] text-[#f7ff00] transition hover:bg-[#f7ff00]/20 disabled:cursor-not-allowed disabled:opacity-30"><span className="truncate">{forwardHotspot?.label || 'End of recorded path'}</span><ChevronRight className="h-4 w-4" /></button>
+          </div>
           <div className="flex items-center gap-2 overflow-x-auto pb-1">
             <div className="mr-1 hidden items-center gap-2 border-r border-white/10 pr-3 text-[10px] text-white/45 sm:flex"><MousePointer2 className="h-4 w-4 text-[#f7ff00]" /><span>Click the floor markers</span></div>
             {manifest.nodes.map(node => (
@@ -497,18 +550,25 @@ export function RecordedWalkTourViewer({ property, onExitTour }: RecordedWalkTou
             ))}
           </div>
           <div className="mt-2 flex items-center justify-between gap-3 border-t border-white/10 pt-2 text-[10px] text-white/45">
-            <span>{isPanoramaReady ? '360° panorama ready' : 'Loading panorama…'}</span>
+            <span>{isPanoramaReady ? `${manifest.nodes.length} source-locked walking stations ready` : 'Loading panorama…'}</span>
             <span className="hidden sm:inline">Drag · scroll to zoom · click a floor marker · WASD/arrow keys</span>
           </div>
         </div>
 
         <div className="absolute bottom-28 left-3 z-20 hidden w-36 rounded-2xl border border-white/10 bg-black/65 p-3 backdrop-blur-md lg:block">
-          <div className="mb-2 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white/45"><Map className="h-3.5 w-3.5 text-[#f7ff00]" /> Floor topology</div>
+          <div className="mb-2 flex items-center gap-1.5 text-[9px] font-bold uppercase tracking-[0.14em] text-white/45"><MapIcon className="h-3.5 w-3.5 text-[#f7ff00]" /> Floor topology</div>
           <div className="relative h-24 rounded-xl border border-white/10 bg-white/5">
-            <span className="absolute left-1/2 top-1/2 h-px w-[55%] -translate-x-1/2 bg-white/20" />
-            <span className="absolute left-1/2 top-[22%] h-[56%] w-px -translate-x-1/2 bg-white/20" />
+            <svg className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true">
+              {mapGeometry.edges.map(edge => {
+                const from = mapGeometry.nodes.get(edge.from);
+                const to = mapGeometry.nodes.get(edge.to);
+                if (!from || !to) return null;
+                return <line key={`${edge.from}-${edge.to}`} x1={`${from.left}%`} y1={`${from.top}%`} x2={`${to.left}%`} y2={`${to.top}%`} stroke="rgba(255,255,255,.28)" strokeWidth="1.5" vectorEffect="non-scaling-stroke" />;
+              })}
+            </svg>
+            {mapGeometry.landmarks.map(landmark => <span key={landmark.id} title={landmark.label} style={{ left: `${landmark.left}%`, top: `${landmark.top}%` }} className="absolute h-2 w-2 -translate-x-1/2 -translate-y-1/2 rotate-45 border border-amber-200/70 bg-amber-300/25" />)}
             {manifest.nodes.map(node => (
-              <button key={node.id} type="button" onClick={() => navigateTo(node.id)} aria-label={`Jump to ${node.area}`} style={{ left: `${50 + node.position.x * 26}%`, top: `${50 + node.position.y * 28}%` }} className={`absolute h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full ring-4 transition ${node.id === currentNode.id ? 'bg-[#f7ff00] ring-[#f7ff00]/20' : 'bg-white/60 ring-white/10 hover:bg-white'}`} />
+              <button key={node.id} type="button" onClick={() => navigateTo(node.id)} aria-label={`Jump to ${node.area}`} style={{ left: `${mapGeometry.nodes.get(node.id)?.left ?? 50}%`, top: `${mapGeometry.nodes.get(node.id)?.top ?? 50}%` }} className={`absolute h-2.5 w-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full ring-[3px] transition ${node.id === currentNode.id ? 'bg-[#f7ff00] ring-[#f7ff00]/20' : 'bg-white/60 ring-white/10 hover:bg-white'}`} />
             ))}
           </div>
         </div>
@@ -522,7 +582,9 @@ export function RecordedWalkTourViewer({ property, onExitTour }: RecordedWalkTou
               <p><strong className="text-white/80">Look:</strong> drag freely in every direction; scroll or pinch to zoom.</p>
               <p><strong className="text-white/80">Move:</strong> click the floor markers or use the room strip and mini-map.</p>
               <p><strong className="text-white/80">Completion:</strong> photographed features anchor the scene; unseen surfaces are AI-inferred.</p>
+              {typeof currentNode.capturedAtSeconds === 'number' && <p><strong className="text-white/80">Video anchor:</strong> {currentNode.capturedAtSeconds.toFixed(1)} seconds into the supplied recording.</p>}
             </div>
+            {currentNode.recordedFrame && <div className="mt-4 overflow-hidden rounded-xl border border-white/10 bg-black/30"><img src={currentNode.recordedFrame} alt={`Recorded source frame for ${currentNode.area}`} className="max-h-44 w-full object-contain" /><p className="border-t border-white/10 px-3 py-2 text-[9px] uppercase tracking-[0.12em] text-white/45">Exact recorded frame · floor-plan evidence</p></div>}
             <div className="mt-4 rounded-xl border border-[#f7ff00]/15 bg-[#f7ff00]/5 p-3 text-[10px] leading-relaxed text-white/60"><Sparkles className="mr-1 inline h-3.5 w-3.5 text-[#f7ff00]" />{currentNode.sourceSupport}</div>
           </aside>
         )}

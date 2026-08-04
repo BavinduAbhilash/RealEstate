@@ -1,45 +1,92 @@
 {
-  "version": 1,
+  "version": 2,
   "generatedAt": "2026-08-04",
   "sourceVideo": "IMG_5170.MOV",
-  "method": "ChatGPT built-in image generation with local WebP optimization; no KIRI or external reconstruction API used for these panorama assets",
+  "sourceDurationSeconds": 34.86,
+  "method": "ChatGPT built-in image generation plus local WebP optimization; no KIRI, photogrammetry service, hosted reconstruction API or third-party generative API",
   "projection": "full spherical 2:1 equirectangular",
-  "completionPolicy": "Preserve photographed architectural features and recorded room connections; infer only occluded or unrecorded surfaces; remove people and identifying details; do not present inferred content as survey data.",
+  "stationCount": 18,
+  "uniquePanoramaCount": 10,
+  "supersedes": "The former four-node inferred graph was rejected after full-sequence review because it omitted the recorded staircase, mischaracterized the real corridor arch and provided insufficient walking coverage.",
+  "preservedComparisonAssets": [
+    "panoramas/front-vestibule.webp",
+    "panoramas/main-living.webp",
+    "panoramas/bedroom.webp",
+    "panoramas/corridor.webp"
+  ],
+  "completionPolicy": "All navigable connections come from the chronological camera route. Unseen viewing directions may be visually completed, but unopened corridor rooms, the upper floor and spaces beyond the final doors are not made navigable.",
   "topologyConstraint": {
-    "nodes": ["front-vestibule", "main-living", "bedroom", "corridor"],
-    "connections": [
-      ["front-vestibule", "main-living"],
-      ["main-living", "bedroom"],
-      ["main-living", "corridor"]
-    ],
-    "prohibitedChanges": ["new stairs", "new rooms", "reordered doorways", "decorative arches", "luxury remodeling"]
+    "observedRoute": ["entry", "main-room", "bedroom-side-branch", "main-room", "scalloped-arch", "straight-corridor", "recorded-endpoint"],
+    "recordedLandmarks": ["entry half-wall", "gray cabinet", "straight concrete beam bays", "single bedroom doorway beside gridded windows", "one staircase", "double-scalloped corridor arch", "corridor side doorframes", "carved endpoint door"],
+    "nonNavigable": ["upper floor", "unentered corridor side rooms", "spaces beyond final doors"],
+    "prohibitedChanges": ["new stairs", "duplicate staircase", "new rooms", "through-bedroom corridor", "reordered doorways", "duplicate carved doors", "relocated windows", "luxury remodeling"]
   },
+  "commonPrompt": "Create or correct a photorealistic seamless 2:1 indoor 360 panorama from sequential frames of the same phone video. Treat the frames as strict architecture evidence, preserve the recorded room/door/window order and worn modest condition, remove people, complete only unseen directions, and prohibit new connections, duplicate openings, remodeling, collage layout, CGI/cartoon appearance, text or watermark.",
   "assets": [
     {
-      "path": "panoramas/main-living.webp",
-      "sha256": "DCD9BB6F27CE7A2039D0C422AE2B07858FEC3CA283CE268253662122D4048013",
-      "sourceFrames": ["point-027.webp", "point-038.webp", "point-070.webp", "point-090.webp"],
-      "generationPrompt": "Create a photorealistic seamless 2:1 indoor 360 panorama of the same rectangular main room, preserving the white tile, white walls, exterior dark-framed windows, carved timber door, bedroom doorway and corridor connection. Complete missing directions, remove people, retain modest furniture and condition, and prohibit extra rooms, stairs, arches, duplicated openings or luxury finishes.",
-      "correction": "Replaced generated curved openings with the straight square-cornered beams supported by the source video."
+      "path": "panoramas-v2/entry.webp",
+      "sha256": "8AB657E2C790E20C08CFD1DB20429444E336F20CF1B46ADC71A91175AF35D6E0",
+      "sourceFrames": ["point-001.webp", "point-004.webp", "point-007.webp", "point-010.webp", "point-013.webp", "point-015.webp"],
+      "promptFocus": "Exterior security door, adjacent counter/window, waist-high half-wall, square column and gray cabinet; no staircase or arch in the entry alcove."
     },
     {
-      "path": "panoramas/bedroom.webp",
-      "sha256": "F97FB1CD7190031BD2F72ACFAF3BF4494B286899ADB9AF9A7177BE7DA26763A0",
-      "sourceFrames": ["point-048.webp", "point-052.webp", "point-055.webp", "point-062.webp"],
-      "generationPrompt": "Create a photorealistic seamless 2:1 360 panorama of the recorded small bedroom, preserving two beds, red and blue bedding, mosquito net, desk, chair, rack, ceiling fan and exactly one doorway back to the main room. Complete unseen walls while prohibiting a second exit, bathroom, corridor, closet, arch or remodeled finishes."
+      "path": "panoramas-v2/main-entry.webp",
+      "sha256": "C8E7B34A08063ECD0F7B774856C0681E36D253C515B5BFD1831A045AC8E76C9F",
+      "sourceFrames": ["point-014.webp", "point-016.webp", "point-018.webp", "point-020.webp", "point-022.webp", "point-024.webp"],
+      "promptFocus": "Transition from half-wall/gray cabinet into the long main room.",
+      "correction": "Straightened the generated beam, removed an extra carved door and removed residual people."
     },
     {
-      "path": "panoramas/corridor.webp",
-      "sha256": "AAD02B1420E79826B64CF8D6B9491A3C9F38427E941E06FC870D40BEA5EC5959",
-      "sourceFrames": ["point-090.webp", "point-110.webp", "point-116.webp", "point-120.webp"],
-      "generationPrompt": "Create a photorealistic seamless 2:1 360 panorama of the same narrow white corridor, preserving worn white tile, dark door trim, the recorded doorway order, carved timber door and connection back to the main room. Leave unrecorded door interiors dark or closed and prohibit new corridors, stairs, arches or reordered openings."
+      "path": "panoramas-v2/main-front.webp",
+      "sha256": "5583B42A34D2B99FEB6603A114CDADDBEBFCD18566130D2CA8B7AD2F20E6BEF8",
+      "sourceFrames": ["point-022.webp", "point-024.webp", "point-026.webp", "point-028.webp", "point-030.webp", "point-032.webp"],
+      "promptFocus": "Straight beam bays, work tables, fan, carved door leaf and approach to the guitar/window side.",
+      "correction": "Replaced generated curved structural beams with straight square-edged beams."
     },
     {
-      "path": "panoramas/front-vestibule.webp",
-      "sha256": "E47E24EE08C56DD2D47176FBF37276441A2A267806EF73BE9AAE89A6E7F89D30",
-      "sourceFrames": ["point-003.webp", "point-006.webp", "point-012.webp", "point-018.webp"],
-      "generationPrompt": "Create a photorealistic seamless 2:1 360 panorama of the recorded bright front vestibule, preserving the dark timber glass/security door, adjacent window, built-in cabinet, half-wall, white tile and one wide straight opening to the main room on the opposite side. Prohibit extra doors, rooms, stairs, arches or remodeling.",
-      "correction": "Removed a generated decorative arch and restored the straight horizontal beam shown in the source video."
+      "path": "panoramas-v2/main-middle.webp",
+      "sha256": "6ED4AA7BB3C1DA2826B9DA2CE9FB3F7652EFE480296FC7ACB487ABF9CEC6EC04",
+      "sourceFrames": ["point-029.webp", "point-032.webp", "point-035.webp", "point-038.webp", "point-040.webp", "point-042.webp"],
+      "promptFocus": "Guitar bench, gridded window and one ordinary bedroom doorway on the same wall.",
+      "correction": "Removed an invented hallway and kept the bedroom as a single side branch."
+    },
+    {
+      "path": "panoramas-v2/bedroom-junction.webp",
+      "sha256": "F6DE0DC5F64B0334B23603AD4BF3E90CFC25DFAFB6AD344BD391E8522FEE272D",
+      "sourceFrames": ["point-039.webp", "point-042.webp", "point-044.webp", "point-046.webp", "point-048.webp", "point-050.webp"],
+      "promptFocus": "Bedroom threshold beside the gridded window and fabric-covered bench; exactly one bedroom doorway."
+    },
+    {
+      "path": "panoramas-v2/bedroom-center.webp",
+      "sha256": "4425362CC8F3E46B7FDAE536232A1584A7B5358730A99FDDE7078C41D34AD5E5",
+      "sourceFrames": ["point-049.webp", "point-052.webp", "point-054.webp", "point-056.webp", "point-058.webp", "point-060.webp"],
+      "promptFocus": "Two beds, mosquito nets, desk, chair, racks, fan and one return door.",
+      "correction": "Corrected the generated door view so it opens directly back to the main-room gridded-window wall rather than another invented bedroom."
+    },
+    {
+      "path": "panoramas-v2/main-stairs.webp",
+      "sha256": "06F30B996DB04CDFC56C275950C696638B2602BF31F13A8BD9B9033EA5511C6D",
+      "sourceFrames": ["point-065.webp", "point-068.webp", "point-070.webp", "point-072.webp", "point-074.webp", "point-076.webp"],
+      "promptFocus": "Exactly one staircase rising left of the large gridded window, work tables and long-room continuation.",
+      "correction": "Straightened the main structural beam and rejected a separate candidate that duplicated the staircase."
+    },
+    {
+      "path": "panoramas-v2/arch-threshold.webp",
+      "sha256": "6D4681F61FC28F83EFFAF8AEB586040366EF5D714AF9C7EA878BD10EBDFB441B",
+      "sourceFrames": ["point-099.webp", "point-102.webp", "point-104.webp", "point-106.webp", "point-108.webp", "point-110.webp"],
+      "promptFocus": "The real shallow double-scalloped arch as the single transition from the main room into a straight corridor."
+    },
+    {
+      "path": "panoramas-v2/corridor-entry.webp",
+      "sha256": "6363521C3BAF45FB99B6BB69CE95E313C8DB987114B4CA0865C4265ED93E420B",
+      "sourceFrames": ["point-105.webp", "point-108.webp", "point-110.webp", "point-112.webp", "point-114.webp", "point-116.webp"],
+      "promptFocus": "Straight narrow corridor, observed side-door order and carved door at the bright endpoint; unentered interiors blocked."
+    },
+    {
+      "path": "panoramas-v2/corridor-end.webp",
+      "sha256": "4FE2960E508683F7BBFD9879D7E9F8FBBE3E17C8F4CF90DDBF3DDF9FE6809B71",
+      "sourceFrames": ["point-114.webp", "point-116.webp", "point-117.webp", "point-118.webp", "point-119.webp", "point-120.webp"],
+      "promptFocus": "Final recorded point at the carved brown door and adjacent utility doorway; no invented navigable space beyond."
     }
   ]
 }

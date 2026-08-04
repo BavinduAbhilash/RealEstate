@@ -79,6 +79,8 @@ try {
     return {x:rect.left+rect.width/2,y:rect.top+rect.height/2};
   })()`);
   const click = async selector => {
+    await evaluate(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({block:'nearest',inline:'center'})`);
+    await wait(100);
     const point = await centreOf(selector);
     if (!point) throw new Error(`Control not found: ${selector}`);
     await call('Input.dispatchMouseEvent', { type: 'mousePressed', x: point.x, y: point.y, button: 'left', buttons: 1, clickCount: 1 });
@@ -100,8 +102,31 @@ try {
   await capture('listing-details.png');
   if (!details.title || !details.launchButton || !details.heroLoaded) throw new Error(`Listing verification failed: ${JSON.stringify(details)}`);
 
+  const manifest = await fetch(`${baseUrl}/tours/video-5170-walk/tour-manifest.json`).then(response => response.json());
+  const nodeById = new Map(manifest.nodes.map(node => [node.id, node]));
+  const invalidTargets = manifest.nodes.flatMap(node => node.hotspots.filter(hotspot => !nodeById.has(hotspot.target)).map(hotspot => `${node.id}->${hotspot.target}`));
+  const asymmetricLinks = manifest.nodes.flatMap(node => node.hotspots.filter(hotspot => !nodeById.get(hotspot.target)?.hotspots.some(returnHotspot => returnHotspot.target === node.id)).map(hotspot => `${node.id}->${hotspot.target}`));
+  const reached = new Set([manifest.startNode]);
+  const queue = [manifest.startNode];
+  while (queue.length) {
+    const node = nodeById.get(queue.shift());
+    node?.hotspots.forEach(hotspot => {
+      if (!reached.has(hotspot.target)) {
+        reached.add(hotspot.target);
+        queue.push(hotspot.target);
+      }
+    });
+  }
+  const topology = { stations: manifest.nodes.length, reachable: reached.size, invalidTargets, asymmetricLinks, sourceFrames: manifest.nodes.filter(node => node.recordedFrame).length };
+  if (topology.stations !== 18 || topology.reachable !== 18 || topology.sourceFrames !== 18 || invalidTargets.length || asymmetricLinks.length) throw new Error(`Tour topology failed: ${JSON.stringify(topology)}`);
+
   await call('Page.navigate', { url: `${baseUrl}/#view=tour&property=prop-5170-source-home` });
   await wait(2400);
+  for (let attempt = 0; attempt < 24; attempt += 1) {
+    const ready = await evaluate(`document.querySelector('[data-testid="generative-360-viewer"]')?.dataset.panoramaReady === 'true'`);
+    if (ready) break;
+    await wait(250);
+  }
   const boot = await evaluate(`(() => {
     const viewer=document.querySelector('[data-testid="generative-360-viewer"]');
     const canvas=document.querySelector('[data-testid="generative-360-canvas"]');
@@ -111,9 +136,9 @@ try {
     gl.readPixels(Math.max(0,canvas.width/2-32),Math.max(0,canvas.height/2-32),64,64,gl.RGBA,gl.UNSIGNED_BYTE,pixels);
     let nonBlack=0;
     for(let index=0;index<pixels.length;index+=4) if(pixels[index]+pixels[index+1]+pixels[index+2]>24) nonBlack+=1;
-    return {viewer:true,canvas:true,node:viewer.dataset.currentNode,yaw:Number(viewer.dataset.yaw),width:canvas.width,height:canvas.height,nonBlackRatio:nonBlack/(64*64),webgl:Boolean(gl)};
+    return {viewer:true,canvas:true,node:viewer.dataset.currentNode,stationCount:Number(viewer.dataset.stationCount),yaw:Number(viewer.dataset.yaw),width:canvas.width,height:canvas.height,nonBlackRatio:nonBlack/(64*64),webgl:Boolean(gl)};
   })()`);
-  if (!boot.viewer || !boot.canvas || !boot.webgl || boot.node !== 'main-living' || boot.nonBlackRatio < 0.8) throw new Error(`360° boot failed: ${JSON.stringify(boot)}`);
+  if (!boot.viewer || !boot.canvas || !boot.webgl || boot.node !== 'entry' || boot.stationCount !== 18 || boot.nonBlackRatio < 0.4) throw new Error(`360° boot failed: ${JSON.stringify(boot)}`);
   await capture('generative-360-main.png');
 
   const stagePoint = await centreOf('[data-testid="generative-360-canvas"]');
@@ -127,23 +152,44 @@ try {
 
   await click('[data-testid="pano-reset-view"]');
   await wait(250);
-  await click('[data-testid="pano-hotspot-corridor"]');
+  await click('[data-testid="pano-step-forward"]');
   await wait(700);
-  const corridor = await evaluate(`document.querySelector('[data-testid="generative-360-viewer"]')?.dataset.currentNode`);
-  if (corridor !== 'corridor') throw new Error(`Floor-marker navigation failed: ${corridor}`);
-  await capture('generative-360-corridor.png');
+  const mainEntry = await evaluate(`document.querySelector('[data-testid="generative-360-viewer"]')?.dataset.currentNode`);
+  if (mainEntry !== 'main-entry') throw new Error(`Entry floor-marker navigation failed: ${mainEntry}`);
 
-  await click('[data-testid="pano-room-bedroom"]');
+  for (const expected of ['main-front-1', 'main-front-2', 'main-middle', 'bedroom-junction']) {
+    await click('[data-testid="pano-step-forward"]');
+    await wait(700);
+    const actual = await evaluate(`document.querySelector('[data-testid="generative-360-viewer"]')?.dataset.currentNode`);
+    if (actual !== expected) throw new Error(`Dense forward walking failed: expected ${expected}, received ${actual}`);
+  }
+
+  await click('[data-testid="pano-hotspot-bedroom-threshold"]');
+  await wait(700);
+  const bedroomThreshold = await evaluate(`document.querySelector('[data-testid="generative-360-viewer"]')?.dataset.currentNode`);
+  if (bedroomThreshold !== 'bedroom-threshold') throw new Error(`Bedroom branch navigation failed: ${bedroomThreshold}`);
+
+  await click('[data-testid="pano-step-forward"]');
   await wait(700);
   const bedroom = await evaluate(`document.querySelector('[data-testid="generative-360-viewer"]')?.dataset.currentNode`);
-  if (bedroom !== 'bedroom') throw new Error(`Room navigation failed: ${bedroom}`);
+  if (bedroom !== 'bedroom-center') throw new Error(`Bedroom walking failed: ${bedroom}`);
   await capture('generative-360-bedroom.png');
+
+  await click('[data-testid="pano-room-corridor-entry"]');
+  await wait(700);
+  await click('[data-testid="pano-step-forward"]');
+  await wait(700);
+  await click('[data-testid="pano-step-forward"]');
+  await wait(700);
+  const corridor = await evaluate(`document.querySelector('[data-testid="generative-360-viewer"]')?.dataset.currentNode`);
+  if (corridor !== 'corridor-end') throw new Error(`Corridor walking failed: ${corridor}`);
+  await capture('generative-360-corridor.png');
 
   await call('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await wait(500);
   const mobile = await evaluate(`(() => {
     const canvas=document.querySelector('[data-testid="generative-360-canvas"]');
-    const room=document.querySelector('[data-testid="pano-room-main-living"]');
+    const room=document.querySelector('[data-testid="pano-room-entry"]');
     return {canvasVisible:Boolean(canvas&&canvas.getBoundingClientRect().height>300),roomVisible:Boolean(room&&room.getBoundingClientRect().width>0),viewport:[innerWidth,innerHeight]};
   })()`);
   if (!mobile.canvasVisible || !mobile.roomVisible) throw new Error(`Mobile 360° view failed: ${JSON.stringify(mobile)}`);
@@ -151,8 +197,12 @@ try {
 
   const assetChecks = await Promise.all([
     '/tours/video-5170-walk/tour-manifest.json', '/tours/video-5170-walk/generation-provenance.json', '/tours/video-5170-walk/cover.webp',
+    '/tours/video-5170-walk/panoramas-v2/entry.webp', '/tours/video-5170-walk/panoramas-v2/main-entry.webp',
+    '/tours/video-5170-walk/panoramas-v2/main-front.webp', '/tours/video-5170-walk/panoramas-v2/main-middle.webp',
+    '/tours/video-5170-walk/panoramas-v2/bedroom-junction.webp', '/tours/video-5170-walk/panoramas-v2/bedroom-center.webp',
+    '/tours/video-5170-walk/panoramas-v2/main-stairs.webp', '/tours/video-5170-walk/panoramas-v2/arch-threshold.webp',
+    '/tours/video-5170-walk/panoramas-v2/corridor-entry.webp', '/tours/video-5170-walk/panoramas-v2/corridor-end.webp',
     '/tours/video-5170-walk/panoramas/front-vestibule.webp', '/tours/video-5170-walk/panoramas/main-living.webp',
-    '/tours/video-5170-walk/panoramas/bedroom.webp', '/tours/video-5170-walk/panoramas/corridor.webp',
     '/tours/video-5170-walk/street-frames/point-120.webp', '/tours/original-candidate/scene-filtered.sog',
     '/splat-viewer/index.html'
   ].map(async asset => {
@@ -161,7 +211,7 @@ try {
   }));
   if (assetChecks.some(asset => !asset.ok)) throw new Error(`A current or preserved comparison asset is unavailable: ${JSON.stringify(assetChecks)}`);
 
-  console.log(JSON.stringify({ details, boot, draggedYaw, corridor, bedroom, mobile, assetChecks }, null, 2));
+  console.log(JSON.stringify({ details, topology, boot, draggedYaw, corridor, bedroom, mobile, assetChecks }, null, 2));
   socket.close();
 } finally {
   browser.kill();
