@@ -1,4 +1,4 @@
-# CryptoGate Real Estate Platform
+# WalkEstate Real Estate Platform
 
 Sri Lankan real estate listing platform for owner-direct property listings, media uploads, AI-assisted descriptions, and generated walkable 3D tours.
 
